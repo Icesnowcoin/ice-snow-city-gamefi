@@ -1,0 +1,179 @@
+.isc-micropolis-city {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: #effbfb;
+  background: linear-gradient(155deg, #19384a 0%, #102536 52%, #0a1829 100%);
+  isolation: isolate;
+  animation: isc-micropolis-enter 420ms cubic-bezier(.23, 1, .32, 1) both;
+}
+
+.isc-micropolis-city__topbar {
+  position: relative;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .7rem;
+  padding: .55rem max(.7rem, env(safe-area-inset-right)) .45rem max(.7rem, env(safe-area-inset-left));
+  border-bottom: 1px solid rgb(186 233 239 / 24%);
+  background: linear-gradient(90deg, rgb(13 35 51 / 94%), rgb(18 51 65 / 78%));
+  backdrop-filter: blur(12px);
+}
+.isc-micropolis-city__eyebrow { display: block; margin-bottom: .14rem; color: #9ed8d3; font-size: .56rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.isc-micropolis-city h1 { margin: 0; color: #f4ffff; font-size: clamp(1rem, 2.4vw, 1.55rem); line-height: 1.05; }
+.isc-micropolis-city__pause { min-height: 38px; padding: .35rem .7rem; border: 1px solid rgb(207 238 238 / 55%); border-radius: .55rem; color: #eafff9; background: rgb(24 68 79 / 72%); font-size: .7rem; font-weight: 800; touch-action: manipulation; }
+.isc-micropolis-city__pause:active { transform: scale(.97); }
+
+.isc-micropolis-city__stats {
+  position: relative;
+  z-index: 7;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .35rem;
+  padding: .38rem max(.7rem, env(safe-area-inset-right)) .3rem max(.7rem, env(safe-area-inset-left));
+  background: rgb(7 23 37 / 45%);
+}
+.isc-micropolis-city__stats span { min-width: 0; padding: .28rem .38rem; border: 1px solid rgb(191 231 235 / 23%); border-radius: .38rem; color: #acd0d4; font-size: .55rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.isc-micropolis-city__stats b { display: block; margin-top: .08rem; color: #f7e6ab; font-size: .78rem; }
+
+.isc-micropolis-city__economy {
+  position: relative;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .36rem max(.7rem, env(safe-area-inset-right)) .4rem max(.7rem, env(safe-area-inset-left));
+  border-top: 1px solid rgb(239 214 148 / 22%);
+  border-bottom: 1px solid rgb(239 214 148 / 22%);
+  background: linear-gradient(90deg, rgb(60 54 35 / 76%), rgb(31 47 49 / 76%));
+}
+.isc-micropolis-city__economy strong { display: block; color: #f5dda0; font-size: .68rem; }
+.isc-micropolis-city__economy span { color: #c8d7d2; font-size: .55rem; }
+.isc-micropolis-city__economy-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .28rem; }
+.isc-micropolis-city__economy-actions button { min-height: 32px; padding: .2rem .42rem; border: 1px solid rgb(203 233 229 / 28%); border-radius: .38rem; color: #d9eeee; background: rgb(24 62 69 / 72%); font-size: .58rem; font-weight: 750; touch-action: manipulation; }
+.isc-micropolis-city__economy-actions button.is-active { border-color: #f4dda0; color: #1e3040; background: #f4dda0; }
+.isc-micropolis-city__economy-actions button.is-inject { border-color: #b9e9d8; color: #0e3038; background: #b9e9d8; }
+.isc-micropolis-city__economy-actions button:disabled { cursor: not-allowed; opacity: .35; }
+.isc-micropolis-city__economy-actions button:active:not(:disabled) { transform: scale(.96); }
+
+.isc-micropolis-city__map-wrap {
+  position: relative;
+  z-index: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-block: 1px solid rgb(186 233 239 / 18%);
+  background: #a9d0d4;
+  box-shadow: inset 0 0 40px rgb(4 20 32 / 30%);
+}
+.isc-micropolis-city__canvas { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.isc-micropolis-city__canvas:active { cursor: grabbing; }
+.isc-micropolis-city__lighting-canvas { position: absolute; inset: 0; z-index: 3; display: block; width: 100%; height: 100%; pointer-events: none; mix-blend-mode: screen; transition: opacity 900ms cubic-bezier(.23, 1, .32, 1); }
+.isc-micropolis-city__utility-canvas { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; pointer-events: none; }
+.isc-micropolis-city__day-night { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(145deg, rgb(14 38 86 / 44%), rgb(5 18 46 / 18%)); mix-blend-mode: multiply; transition: opacity 900ms cubic-bezier(.23, 1, .32, 1); }
+.isc-micropolis-city__phase { position: absolute; top: .5rem; right: .65rem; z-index: 5; padding: .22rem .45rem; border: 1px solid rgb(220 243 240 / 38%); border-radius: 999px; color: #e7fbf3; background: rgb(7 27 40 / 62%); font-size: .58rem; backdrop-filter: blur(8px); }
+.isc-micropolis-city__hint { position: absolute; left: 50%; bottom: .55rem; z-index: 5; transform: translateX(-50%); padding: .25rem .55rem; border: 1px solid rgb(228 248 242 / 35%); border-radius: 999px; color: #e3f8f2; background: rgb(7 27 40 / 65%); font-size: .58rem; white-space: nowrap; pointer-events: none; backdrop-filter: blur(8px); }
+.isc-micropolis-city__utility-hud { position: absolute; top: .55rem; left: .65rem; z-index: 5; display: grid; gap: .28rem; width: min(17rem, 44vw); padding: .38rem; border: 1px solid rgb(202 236 235 / 34%); border-radius: .55rem; background: rgb(7 27 40 / 76%); box-shadow: 0 8px 24px rgb(0 12 24 / 24%); backdrop-filter: blur(10px); }
+.isc-micropolis-city__utility-hud > button { min-height: 32px; border: 1px solid rgb(194 237 225 / 40%); border-radius: .38rem; color: #d9f6ee; background: rgb(32 82 87 / 78%); font-size: .6rem; font-weight: 800; touch-action: manipulation; }
+.isc-micropolis-city__utility-hud > button[aria-pressed="true"] { color: #0b2a32; background: #b9e9d8; }
+.isc-micropolis-city__utility-bars { display: grid; gap: .2rem; }
+.isc-micropolis-city__utility-bars span { position: relative; overflow: hidden; display: flex; justify-content: space-between; padding: .18rem .28rem; border-radius: .25rem; color: #d6e9eb; background: rgb(220 248 248 / 12%); font-size: .58rem; }
+.isc-micropolis-city__utility-bars i { position: absolute; inset: 0 auto 0 0; z-index: -1; display: block; background: rgb(72 175 255 / 36%); }
+.isc-micropolis-city__utility-bars span:last-child i { background: rgb(60 211 215 / 38%); }
+.isc-micropolis-city__utility-bars span.is-good { color: #d8ffe9; }
+.isc-micropolis-city__utility-bars span.is-warning { color: #ffe8b0; }
+.isc-micropolis-city__utility-bars span.is-danger { color: #ffd0d0; }
+.isc-micropolis-city__utility-bars span.is-warning i { background: rgb(255 174 74 / 42%); }
+.isc-micropolis-city__utility-bars span.is-danger i { background: rgb(255 88 88 / 45%); }
+.isc-micropolis-city__utility-bars b { position: relative; z-index: 1; color: inherit; font-variant-numeric: tabular-nums; }
+.isc-micropolis-city__utility-legend { display: grid; gap: .22rem; padding: .3rem .2rem .12rem; border-top: 1px solid rgb(215 242 239 / 18%); color: #d5e7e8; font-size: .55rem; line-height: 1.25; }
+.isc-micropolis-city__utility-legend strong { color: #f3dda1; font-size: .58rem; }
+.isc-micropolis-city__utility-legend span { display: flex; align-items: center; gap: .28rem; }
+.isc-micropolis-city__utility-legend i { display: inline-block; flex: 0 0 .62rem; width: .62rem; height: .62rem; border: 1px solid rgb(255 255 255 / 28%); border-radius: .16rem; }
+.isc-micropolis-city__utility-legend i.is-covered { background: #6be8bf; }
+.isc-micropolis-city__utility-legend i.is-power-only { background: #5babff; }
+.isc-micropolis-city__utility-legend i.is-uncovered { background: #ff6060; }
+.isc-micropolis-city__utility-legend small { color: #9fbabd; font-size: .5rem; }
+.isc-micropolis-city__demand { display: flex; flex-wrap: wrap; gap: .25rem; align-items: center; color: #c3d8dc; font-size: .58rem; }
+.isc-micropolis-city__demand b { color: #f4dda0; }
+.isc-micropolis-city__demand .is-positive { color: #9ee8c7; }
+.isc-micropolis-city__demand .is-negative { color: #ff9f9f; }
+
+.isc-micropolis-city__toolbar { position: relative; z-index: 8; display: flex; gap: .38rem; overflow-x: auto; padding: .38rem max(.7rem, env(safe-area-inset-right)) .35rem max(.7rem, env(safe-area-inset-left)); background: rgb(10 28 43 / 96%); scrollbar-width: none; }
+.isc-micropolis-city__toolbar::-webkit-scrollbar { display: none; }
+.isc-micropolis-city__toolbar button { flex: 0 0 auto; min-width: 62px; min-height: 44px; display: grid; place-content: center; gap: .08rem; padding: .25rem .35rem; border: 1px solid rgb(187 226 230 / 26%); border-radius: .45rem; color: #c4dfe2; background: rgb(25 58 70 / 78%); touch-action: manipulation; }
+.isc-micropolis-city__toolbar button strong { font-size: .62rem; white-space: nowrap; }
+.isc-micropolis-city__toolbar button small { color: #f3d895; font-size: .55rem; }
+.isc-micropolis-city__toolbar button.is-active { border-color: #c2f1df; color: #12333d; background: #c2f1df; box-shadow: 0 0 14px rgb(176 241 220 / 24%); }
+.isc-micropolis-city__toolbar button.is-active small { color: #315c5c; }
+.isc-micropolis-city__toolbar button:active { transform: scale(.96); }
+.isc-micropolis-city__road-upgrade { border-color: rgb(255 146 96 / 72%) !important; background: rgb(116 46 37 / 34%) !important; }
+.isc-micropolis-city__road-upgrade.is-active { color: #fff1df !important; border-color: #ffb27e !important; background: rgb(177 67 48 / 72%) !important; box-shadow: 0 0 18px rgb(255 106 70 / 32%); }
+.isc-micropolis-city__feedback { position: relative; z-index: 8; min-height: 1.45rem; padding: .22rem max(.7rem, env(safe-area-inset-right)) .32rem max(.7rem, env(safe-area-inset-left)); color: #c9e4e5; background: #0b2132; font-size: .6rem; line-height: 1.2; }
+.isc-micropolis-city__save-status { float: right; margin-left: .6rem; color: rgb(205 243 231 / 72%); font-size: .55rem; white-space: nowrap; }
+
+.isc-micropolis-city__loading { position: absolute; inset: 0; z-index: 6; display: grid; place-content: center; justify-items: center; gap: .28rem; color: #effffc; background: linear-gradient(145deg, rgb(9 31 48 / 78%), rgb(19 61 76 / 68%)); backdrop-filter: blur(5px); pointer-events: none; }
+.isc-micropolis-city__loading-mark { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 1px solid rgb(213 249 239 / 58%); border-radius: 50%; color: #d7f6e8; font-size: 1.15rem; box-shadow: 0 0 1.3rem rgb(171 239 222 / 28%); animation: isc-micropolis-loading-pulse 1.25s ease-in-out infinite; }
+.isc-micropolis-city__loading strong { font-size: .72rem; letter-spacing: .04em; }
+.isc-micropolis-city__loading span { color: #c4dfe0; font-size: .58rem; }
+.isc-micropolis-city__asset-progress { display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem; max-width: 30rem; }
+.isc-micropolis-city__asset-progress span { padding: .25rem .4rem; border: 1px solid rgb(181 232 232 / 28%); border-radius: .4rem; color: #bfe2e5; background: rgb(12 44 58 / 68%); font: .58rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.isc-micropolis-city__asset-progress b { color: #f1ffff; }
+.isc-micropolis-city__loading i { width: 5.5rem; height: .18rem; overflow: hidden; border-radius: 999px; background: rgb(205 242 231 / 22%); }
+.isc-micropolis-city__loading i::after { content: ''; display: block; width: 42%; height: 100%; border-radius: inherit; background: #c9f1df; animation: isc-micropolis-loading-progress 1.2s cubic-bezier(.23, 1, .32, 1) infinite; }
+
+@keyframes isc-micropolis-enter { from { opacity: 0; transform: translateY(.4rem); } to { opacity: 1; transform: translateY(0); } }
+@keyframes isc-micropolis-loading-pulse { 50% { transform: scale(1.08); opacity: .65; } }
+@keyframes isc-micropolis-loading-progress { from { transform: translateX(-140%); } to { transform: translateX(330%); } }
+
+@media (orientation: portrait) and (max-width: 767px) {
+  .isc-micropolis-city__stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .isc-micropolis-city__stats span:nth-child(n+4) { display: none; }
+  .isc-micropolis-city__economy { align-items: flex-start; flex-direction: column; }
+  .isc-micropolis-city__economy-actions { width: 100%; justify-content: flex-start; }
+  .isc-micropolis-city__utility-hud { top: .4rem; left: .4rem; width: min(15.5rem, calc(100vw - .8rem)); }
+  .isc-micropolis-city__utility-hud.is-expanded { max-height: min(52vh, 22rem); overflow-y: auto; }
+  .isc-micropolis-city__utility-legend small { max-width: 24rem; }
+}
+@media (max-width: 520px) {
+  .isc-micropolis-city__utility-hud { width: min(14.2rem, calc(100vw - .8rem)); }
+  .isc-micropolis-city__utility-legend { font-size: .52rem; }
+  .isc-micropolis-city__utility-legend small { font-size: .47rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .isc-micropolis-city, .isc-micropolis-city__loading-mark, .isc-micropolis-city__loading i::after { animation: none; }
+  .isc-micropolis-city__lighting-canvas, .isc-micropolis-city__day-night { transition: none; }
+}
+
+.isc-micropolis-city__blocked {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .55rem;
+  padding: 1.2rem;
+  color: #efffff;
+  text-align: center;
+  background: linear-gradient(145deg, rgb(16 31 45 / 96%), rgb(60 35 42 / 94%));
+  backdrop-filter: blur(12px);
+}
+.isc-micropolis-city__blocked strong { color: #ffd7b5; font-size: clamp(1rem, 3vw, 1.35rem); }
+.isc-micropolis-city__blocked span { max-width: 38rem; color: #ffd1c5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .65rem; overflow-wrap: anywhere; }
+.isc-micropolis-city__blocked small { max-width: 32rem; color: #c9dfe0; font-size: .62rem; line-height: 1.45; }
+.isc-micropolis-city__diagnostics { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem .5rem; max-width: 42rem; color: #d8f2f1; font: 700 .62rem/1.35 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.isc-micropolis-city__diagnostics span { display: inline-flex; align-items: center; gap: .28rem; padding: .28rem .45rem; border: 1px solid rgb(177 225 226 / 34%); border-radius: 999px; background: rgb(19 54 68 / 70%); }
+.isc-micropolis-city__diagnostics i { width: .42rem; height: .42rem; border-radius: 50%; background: #ffd37c; box-shadow: 0 0 0 2px rgb(255 211 124 / 18%); }
+.isc-micropolis-city__diagnostics .is-online i { background: #69e8bf; box-shadow: 0 0 0 2px rgb(105 232 191 / 18%); }
+.isc-micropolis-city__diagnostics .is-offline i { background: #ff7d7d; box-shadow: 0 0 0 2px rgb(255 125 125 / 18%); }
+.isc-micropolis-city__diagnostics .isc-micropolis-city__cache-name { max-width: 100%; overflow-wrap: anywhere; }
+.isc-micropolis-city__blocked-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; }
+.isc-micropolis-city__blocked button { min-height: 40px; padding: .45rem .8rem; border: 1px solid #f2c49f; border-radius: .5rem; color: #3a2630; background: #f2c49f; font-size: .68rem; font-weight: 800; touch-action: manipulation; }
+.isc-micropolis-city__blocked button.is-secondary { border-color: #a9dfe1; color: #dffafa; background: rgb(30 75 87 / 86%); }
+.isc-micropolis-city__blocked button:active { transform: scale(.97); }
