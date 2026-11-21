@@ -1,0 +1,707 @@
+{
+  "scope": "Real MicropolisCore WASM; 120x100 Haight city; production local server; mobile viewport 844x390, DPR2; 10s per scenario",
+  "limitations": [
+    "Desktop Chromium CPU throttling is not an iPhone/Android physical device test",
+    "requestAnimationFrame interval is not a guaranteed game FPS",
+    "JavaScript heap excludes WASM, GPU and browser memory",
+    "Final map is larger and less obstructed than baseline; same viewport, CPU throttle and instrumentation",
+    "Startup uses a local asset server; mobile-network startup and thermal endurance remain unverified"
+  ],
+  "unitRegression": {
+    "files": 14,
+    "tests": 102,
+    "passed": true
+  },
+  "cpu4Budgets": {
+    "maxP95IntervalMs": 75,
+    "maxMainThreadBusyRatio": 0.6,
+    "passed": true
+  },
+  "comparison": [
+    {
+      "scenario": "day",
+      "beforeMainThreadBusyPercent": 90.39,
+      "afterMainThreadBusyPercent": 45.92,
+      "beforeP95FrameIntervalMs": 683.3,
+      "afterP95FrameIntervalMs": 66.7,
+      "mainThreadWorkReductionPercent": 49.19,
+      "p95FrameIntervalReductionPercent": 90.24,
+      "mapAccess": {
+        "touchableFraction": 0.625,
+        "viewportHeightFraction": 0.7713141025641026
+      }
+    },
+    {
+      "scenario": "night",
+      "beforeMainThreadBusyPercent": 87.62,
+      "afterMainThreadBusyPercent": 41.04,
+      "beforeP95FrameIntervalMs": 600,
+      "afterP95FrameIntervalMs": 50,
+      "mainThreadWorkReductionPercent": 53.16,
+      "p95FrameIntervalReductionPercent": 91.67,
+      "mapAccess": {
+        "touchableFraction": 0.625,
+        "viewportHeightFraction": 0.7713141025641026
+      }
+    },
+    {
+      "scenario": "night-coverage",
+      "beforeMainThreadBusyPercent": 87.95,
+      "afterMainThreadBusyPercent": 40.94,
+      "beforeP95FrameIntervalMs": 650,
+      "afterP95FrameIntervalMs": 50.0,
+      "mainThreadWorkReductionPercent": 53.45,
+      "p95FrameIntervalReductionPercent": 92.31,
+      "mapAccess": {
+        "touchableFraction": 0.5625,
+        "viewportHeightFraction": 0.7713141025641026
+      }
+    }
+  ],
+  "baselineCpu4": {
+    "measuredAt": "2026-11-21T16:57:12.538Z",
+    "method": "Production build; headless Chromium; 844x390 DPR2; desktop CPU throttling, NOT physical phone; instrumented Canvas/IDB",
+    "results": [
+      {
+        "scenario": "day",
+        "startupMs": 5008,
+        "sampleMs": 10000,
+        "cpuRate": 4,
+        "taskTimeMs": 9038.818000000001,
+        "jsHeapMiB": 12.10491943359375,
+        "drawImage": 8640,
+        "clearRect": 120,
+        "radialGradient": 0,
+        "linearGradient": 0,
+        "idbWrites": 4,
+        "localWrites": 7,
+        "timer900": 9,
+        "frameCount": 69,
+        "frameP50Ms": 33.399999999999636,
+        "frameP95Ms": 683.3000000000011,
+        "frameP99Ms": 1183.300000000001,
+        "longTaskCount": 14,
+        "longTaskTotalMs": 7536,
+        "maxLongTaskMs": 763,
+        "canvasSize": {
+          "width": 844,
+          "height": 246.421875
+        },
+        "assets": [
+          {
+            "url": "/assets/index-DEsAYVMy.js",
+            "bytes": 340415,
+            "transfer": 340715
+          },
+          {
+            "url": "/umami",
+            "bytes": 0,
+            "transfer": 0
+          },
+          {
+            "url": "/assets/GameHub-DpG2Bmm8.js",
+            "bytes": 151649,
+            "transfer": 151949
+          },
+          {
+            "url": "/assets/info-BR1zrXW6.js",
+            "bytes": 204,
+            "transfer": 504
+          },
+          {
+            "url": "/assets/zap-D0JlTKOU.js",
+            "bytes": 262,
+            "transfer": 562
+          },
+          {
+            "url": "/micropolis/micropolisengine.wasm",
+            "bytes": 436059,
+            "transfer": 436359
+          },
+          {
+            "url": "/micropolis/micropolisengine.data",
+            "bytes": 867840,
+            "transfer": 868140
+          }
+        ],
+        "errors": []
+      },
+      {
+        "scenario": "night",
+        "startupMs": 4620,
+        "sampleMs": 10000,
+        "cpuRate": 4,
+        "taskTimeMs": 8762.402,
+        "jsHeapMiB": 13.657699584960938,
+        "drawImage": 11016,
+        "clearRect": 153,
+        "radialGradient": 2040,
+        "linearGradient": 1326,
+        "idbWrites": 7,
+        "localWrites": 7,
+        "timer900": 7,
+        "frameCount": 91,
+        "frameP50Ms": 33.30000000000109,
+        "frameP95Ms": 600,
+        "frameP99Ms": 666.5,
+        "longTaskCount": 13,
+        "longTaskTotalMs": 7405,
+        "maxLongTaskMs": 634,
+        "canvasSize": {
+          "width": 844,
+          "height": 246.421875
+        },
+        "assets": [
+          {
+            "url": "/assets/index-DEsAYVMy.js",
+            "bytes": 340415,
+            "transfer": 340715
+          },
+          {
+            "url": "/umami",
+            "bytes": 0,
+            "transfer": 0
+          },
+          {
+            "url": "/assets/GameHub-DpG2Bmm8.js",
+            "bytes": 151649,
+            "transfer": 151949
+          },
+          {
+            "url": "/assets/info-BR1zrXW6.js",
+            "bytes": 204,
+            "transfer": 504
+          },
+          {
+            "url": "/assets/zap-D0JlTKOU.js",
+            "bytes": 262,
+            "transfer": 562
+          },
+          {
+            "url": "/micropolis/micropolisengine.wasm",
+            "bytes": 436059,
+            "transfer": 436359
+          },
+          {
+            "url": "/micropolis/micropolisengine.data",
+            "bytes": 867840,
+            "transfer": 868140
+          }
+        ],
+        "errors": []
+      },
+      {
+        "scenario": "night-coverage",
+        "startupMs": 4474,
+        "sampleMs": 10000,
+        "cpuRate": 4,
+        "taskTimeMs": 8795.419,
+        "jsHeapMiB": 10.863357543945312,
+        "drawImage": 9936,
+        "clearRect": 138,
+        "radialGradient": 1840,
+        "linearGradient": 1196,
+        "idbWrites": 6,
+        "localWrites": 6,
+        "timer900": 6,
+        "frameCount": 83,
+        "frameP50Ms": 33.30000000000109,
+        "frameP95Ms": 650,
+        "frameP99Ms": 833.4000000000015,
+        "longTaskCount": 13,
+        "longTaskTotalMs": 7460,
+        "maxLongTaskMs": 794,
+        "canvasSize": {
+          "width": 844,
+          "height": 246.421875
+        },
+        "assets": [
+          {
+            "url": "/assets/index-DEsAYVMy.js",
+            "bytes": 340415,
+            "transfer": 340715
+          },
+          {
+            "url": "/umami",
+            "bytes": 0,
+            "transfer": 0
+          },
+          {
+            "url": "/assets/GameHub-DpG2Bmm8.js",
+            "bytes": 151649,
+            "transfer": 151949
+          },
+          {
+            "url": "/assets/info-BR1zrXW6.js",
+            "bytes": 204,
+            "transfer": 504
+          },
+          {
+            "url": "/assets/zap-D0JlTKOU.js",
+            "bytes": 262,
+            "transfer": 562
+          },
+          {
+            "url": "/micropolis/micropolisengine.wasm",
+            "bytes": 436059,
+            "transfer": 436359
+          },
+          {
+            "url": "/micropolis/micropolisengine.data",
+            "bytes": 867840,
+            "transfer": 868140
+          }
+        ],
+        "errors": []
+      }
+    ]
+  },
+  "finalCpu4": {
+    "measuredAt": "2026-11-21T17:26:33.457Z",
+    "method": "Production build; headless Chromium; 844x390 DPR2; desktop CPU throttling, NOT physical phone; instrumented Canvas/IDB",
+    "profileEnabled": false,
+    "diagnosticCss": null,
+    "results": [
+      {
+        "scenario": "day",
+        "startupMs": 4740,
+        "sampleMs": 10000,
+        "cpuRate": 4,
+        "taskTimeMs": 4592.428,
+        "jsHeapMiB": 12.22665786743164,
+        "drawImage": 2640,
+        "clearRect": 22,
+        "radialGradient": 0,
+        "linearGradient": 0,
+        "idbWrites": 2,
+        "localWrites": 7,
+        "timer900": 0,
+        "frameCount": 406,
+        "frameP50Ms": 16.699999999999818,
+        "frameP95Ms": 66.69999999999982,
+        "frameP99Ms": 99.90000000000146,
+        "longTaskCount": 27,
+        "longTaskTotalMs": 1969,
+        "maxLongTaskMs": 116,
+        "canvasSize": {
+          "width": 844,
+          "height": 300.8125
+        },
+        "assets": [
+          {
+            "url": "/assets/index-D2CKMkYR.js",
+            "bytes": 340415,
+            "transfer": 340715
+          },
+          {
+            "url": "/umami",
+            "bytes": 0,
+            "transfer": 0
+          },
+          {
+            "url": "/assets/GameHub-CQKhedjz.js",
+            "bytes": 154187,
+            "transfer": 154487
+          },
+          {
+            "url": "/assets/info-BR1zrXW6.js",
+            "bytes": 204,
+            "transfer": 504
+          },
+          {
+            "url": "/assets/zap-D0JlTKOU.js",
+            "bytes": 262,
+            "transfer": 562
+          },
+          {
+            "url": "/micropolis/micropolisengine.wasm",
+            "bytes": 436059,
+            "transfer": 436359
+          },
+          {
+            "url": "/micropolis/micropolisengine.data",
+            "bytes": 867840,
+            "transfer": 868140
+          }
+        ],
+        "cpuHotspots": [],
+        "errors": [],
+        "gameplay": {
+          "realMapSize": "120x100",
+          "mapAccess": {
+            "touchableFraction": 0.625,
+            "viewportHeightFraction": 0.7713141025641026
+          },
+          "pausedStable": true,
+          "touchBuild": true,
+          "touchDrag": true,
+          "dragDoesNotBuild": true,
+          "pagehideSafetyCopy": true,
+          "reloadRestoresRoadAndFunds": true,
+          "screenshot": "/home/ubuntu/isc-performance-delivery/day-gameplay.png"
+        }
+      },
+      {
+        "scenario": "night",
+        "startupMs": 4642,
+        "sampleMs": 10000,
+        "cpuRate": 4,
+        "taskTimeMs": 4103.8949999999995,
+        "jsHeapMiB": 9.443065643310547,
+        "drawImage": 8448,
+        "clearRect": 220,
+        "radialGradient": 0,
+        "linearGradient": 0,
+        "idbWrites": 2,
+        "localWrites": 6,
+        "timer900": 0,
+        "frameCount": 463,
+        "frameP50Ms": 16.699999999999818,
+        "frameP95Ms": 50,
+        "frameP99Ms": 100,
+        "longTaskCount": 21,
+        "longTaskTotalMs": 1869,
+        "maxLongTaskMs": 178,
+        "canvasSize": {
+          "width": 844,
+          "height": 300.8125
+        },
+        "assets": [
+          {
+            "url": "/assets/index-D2CKMkYR.js",
+            "bytes": 340415,
+            "transfer": 340715
+          },
+          {
+            "url": "/umami",
+            "bytes": 0,
+            "transfer": 0
+          },
+          {
+            "url": "/assets/GameHub-CQKhedjz.js",
+            "bytes": 154187,
+            "transfer": 154487
+          },
+          {
+            "url": "/assets/info-BR1zrXW6.js",
+            "bytes": 204,
+            "transfer": 504
+          },
+          {
+            "url": "/assets/zap-D0JlTKOU.js",
+            "bytes": 262,
+            "transfer": 562
+          },
+          {
+            "url": "/micropolis/micropolisengine.wasm",
+            "bytes": 436059,
+            "transfer": 436359
+          },
+          {
+            "url": "/micropolis/micropolisengine.data",
+            "bytes": 867840,
+            "transfer": 868140
+          }
+        ],
+        "cpuHotspots": [],
+        "errors": [],
+        "gameplay": {
+          "realMapSize": "120x100",
+          "mapAccess": {
+            "touchableFraction": 0.625,
+            "viewportHeightFraction": 0.7713141025641026
+          },
+          "pausedStable": true,
+          "touchBuild": true,
+          "touchDrag": true,
+          "dragDoesNotBuild": true,
+          "pagehideSafetyCopy": true,
+          "reloadRestoresRoadAndFunds": true,
+          "screenshot": "/home/ubuntu/isc-performance-delivery/night-gameplay.png"
+        }
+      },
+      {
+        "scenario": "night-coverage",
+        "startupMs": 4222,
+        "sampleMs": 10000,
+        "cpuRate": 4,
+        "taskTimeMs": 4093.898,
+        "jsHeapMiB": 12.841026306152344,
+        "drawImage": 8421,
+        "clearRect": 219,
+        "radialGradient": 0,
+        "linearGradient": 0,
+        "idbWrites": 2,
+        "localWrites": 7,
+        "timer900": 0,
+        "frameCount": 447,
+        "frameP50Ms": 16.699999999999818,
+        "frameP95Ms": 50.00000000000091,
+        "frameP99Ms": 116.60000000000036,
+        "longTaskCount": 24,
+        "longTaskTotalMs": 2102,
+        "maxLongTaskMs": 177,
+        "canvasSize": {
+          "width": 844,
+          "height": 300.8125
+        },
+        "assets": [
+          {
+            "url": "/assets/index-D2CKMkYR.js",
+            "bytes": 340415,
+            "transfer": 340715
+          },
+          {
+            "url": "/umami",
+            "bytes": 0,
+            "transfer": 0
+          },
+          {
+            "url": "/assets/GameHub-CQKhedjz.js",
+            "bytes": 154187,
+            "transfer": 154487
+          },
+          {
+            "url": "/assets/info-BR1zrXW6.js",
+            "bytes": 204,
+            "transfer": 504
+          },
+          {
+            "url": "/assets/zap-D0JlTKOU.js",
+            "bytes": 262,
+            "transfer": 562
+          },
+          {
+            "url": "/micropolis/micropolisengine.wasm",
+            "bytes": 436059,
+            "transfer": 436359
+          },
+          {
+            "url": "/micropolis/micropolisengine.data",
+            "bytes": 867840,
+            "transfer": 868140
+          }
+        ],
+        "cpuHotspots": [],
+        "errors": [],
+        "gameplay": {
+          "realMapSize": "120x100",
+          "mapAccess": {
+            "touchableFraction": 0.5625,
+            "viewportHeightFraction": 0.7713141025641026
+          },
+          "pausedStable": true,
+          "touchBuild": true,
+          "touchDrag": true,
+          "dragDoesNotBuild": true,
+          "pagehideSafetyCopy": true,
+          "reloadRestoresRoadAndFunds": true,
+          "screenshot": "/home/ubuntu/isc-performance-delivery/night-coverage-gameplay.png"
+        }
+      }
+    ]
+  },
+  "finalCpu1": {
+    "measuredAt": "2026-11-21T17:27:11.428Z",
+    "method": "Production build; headless Chromium; 844x390 DPR2; desktop CPU throttling, NOT physical phone; instrumented Canvas/IDB",
+    "profileEnabled": false,
+    "diagnosticCss": null,
+    "results": [
+      {
+        "scenario": "day",
+        "startupMs": 2199,
+        "sampleMs": 10000,
+        "cpuRate": 1,
+        "taskTimeMs": 1298.239,
+        "jsHeapMiB": 12.489837646484375,
+        "drawImage": 2640,
+        "clearRect": 22,
+        "radialGradient": 0,
+        "linearGradient": 0,
+        "idbWrites": 1,
+        "localWrites": 7,
+        "timer900": 0,
+        "frameCount": 542,
+        "frameP50Ms": 16.699999999999818,
+        "frameP95Ms": 33.30000000000018,
+        "frameP99Ms": 50,
+        "longTaskCount": 0,
+        "longTaskTotalMs": 0,
+        "maxLongTaskMs": 0,
+        "canvasSize": {
+          "width": 844,
+          "height": 300.8125
+        },
+        "assets": [
+          {
+            "url": "/assets/index-D2CKMkYR.js",
+            "bytes": 340415,
+            "transfer": 340715
+          },
+          {
+            "url": "/umami",
+            "bytes": 0,
+            "transfer": 0
+          },
+          {
+            "url": "/assets/GameHub-CQKhedjz.js",
+            "bytes": 154187,
+            "transfer": 154487
+          },
+          {
+            "url": "/assets/info-BR1zrXW6.js",
+            "bytes": 204,
+            "transfer": 504
+          },
+          {
+            "url": "/assets/zap-D0JlTKOU.js",
+            "bytes": 262,
+            "transfer": 562
+          },
+          {
+            "url": "/micropolis/micropolisengine.wasm",
+            "bytes": 436059,
+            "transfer": 436359
+          },
+          {
+            "url": "/micropolis/micropolisengine.data",
+            "bytes": 867840,
+            "transfer": 868140
+          }
+        ],
+        "cpuHotspots": [],
+        "errors": []
+      },
+      {
+        "scenario": "night",
+        "startupMs": 1996,
+        "sampleMs": 10000,
+        "cpuRate": 1,
+        "taskTimeMs": 866.587,
+        "jsHeapMiB": 9.545242309570312,
+        "drawImage": 9069,
+        "clearRect": 243,
+        "radialGradient": 0,
+        "linearGradient": 0,
+        "idbWrites": 1,
+        "localWrites": 7,
+        "timer900": 0,
+        "frameCount": 599,
+        "frameP50Ms": 16.699999999999818,
+        "frameP95Ms": 16.700000000000728,
+        "frameP99Ms": 16.800000000000182,
+        "longTaskCount": 0,
+        "longTaskTotalMs": 0,
+        "maxLongTaskMs": 0,
+        "canvasSize": {
+          "width": 844,
+          "height": 300.8125
+        },
+        "assets": [
+          {
+            "url": "/assets/index-D2CKMkYR.js",
+            "bytes": 340415,
+            "transfer": 340715
+          },
+          {
+            "url": "/umami",
+            "bytes": 0,
+            "transfer": 0
+          },
+          {
+            "url": "/assets/GameHub-CQKhedjz.js",
+            "bytes": 154187,
+            "transfer": 154487
+          },
+          {
+            "url": "/assets/info-BR1zrXW6.js",
+            "bytes": 204,
+            "transfer": 504
+          },
+          {
+            "url": "/assets/zap-D0JlTKOU.js",
+            "bytes": 262,
+            "transfer": 562
+          },
+          {
+            "url": "/micropolis/micropolisengine.wasm",
+            "bytes": 436059,
+            "transfer": 436359
+          },
+          {
+            "url": "/micropolis/micropolisengine.data",
+            "bytes": 867840,
+            "transfer": 868140
+          }
+        ],
+        "cpuHotspots": [],
+        "errors": []
+      },
+      {
+        "scenario": "night-coverage",
+        "startupMs": 1751,
+        "sampleMs": 10000,
+        "cpuRate": 1,
+        "taskTimeMs": 991.07,
+        "jsHeapMiB": 9.610820770263672,
+        "drawImage": 9177,
+        "clearRect": 247,
+        "radialGradient": 0,
+        "linearGradient": 0,
+        "idbWrites": 1,
+        "localWrites": 7,
+        "timer900": 0,
+        "frameCount": 598,
+        "frameP50Ms": 16.699999999999818,
+        "frameP95Ms": 16.700000000000728,
+        "frameP99Ms": 16.80000000000109,
+        "longTaskCount": 0,
+        "longTaskTotalMs": 0,
+        "maxLongTaskMs": 0,
+        "canvasSize": {
+          "width": 844,
+          "height": 300.8125
+        },
+        "assets": [
+          {
+            "url": "/assets/index-D2CKMkYR.js",
+            "bytes": 340415,
+            "transfer": 340715
+          },
+          {
+            "url": "/umami",
+            "bytes": 0,
+            "transfer": 0
+          },
+          {
+            "url": "/assets/GameHub-CQKhedjz.js",
+            "bytes": 154187,
+            "transfer": 154487
+          },
+          {
+            "url": "/assets/info-BR1zrXW6.js",
+            "bytes": 204,
+            "transfer": 504
+          },
+          {
+            "url": "/assets/zap-D0JlTKOU.js",
+            "bytes": 262,
+            "transfer": 562
+          },
+          {
+            "url": "/micropolis/micropolisengine.wasm",
+            "bytes": 436059,
+            "transfer": 436359
+          },
+          {
+            "url": "/micropolis/micropolisengine.data",
+            "bytes": 867840,
+            "transfer": 868140
+          }
+        ],
+        "cpuHotspots": [],
+        "errors": []
+      }
+    ]
+  }
+}

@@ -20,7 +20,6 @@ const PageLoader = () => (
 );
 
 // Immediate imports (frequently accessed pages)
-import GameDashboard from "./pages/GameDashboard";
 import OpeningPage from "./pages/OpeningPage";
 import { SplashScreen } from "./components/SplashScreen";
 import ReferralAttributionBridge from "./components/social/ReferralAttributionBridge";
@@ -71,7 +70,8 @@ function GameRouter() {
         <Switch>
         <Route path="/opening" component={OpeningPage} />
         <Route path={/^\/$/} component={GameHub} />
-        <Route path="/dashboard" component={GameDashboard} />
+        {/* Legacy dashboard links must land in the playable city, never the old report UI. */}
+        <Route path="/dashboard" component={GameHub} />
         <Route path="/profile/:userId" component={PlayerProfile} />
         <Route path="/profile" component={PlayerProfile} />
         <Route path="/wallet" component={WalletPage} />

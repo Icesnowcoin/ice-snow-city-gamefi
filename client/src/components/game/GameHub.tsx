@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Clock, Landmark, Coins } from 'lucide-react';
+import { Clock, Coins } from 'lucide-react';
 import CoreResourceCyclePanel from './CoreResourceCyclePanel';
 import CityDistrictScene2D from './CityDistrictScene2D';
 import MicropolisCityScene from './MicropolisCityScene';
@@ -18,7 +18,6 @@ type GameTab = 'scenes' | 'operations';
 /** Only the playable, gameplay-only city simulation is exposed from /game. Archived modules remain in the repo for migration. */
 export function GameHub() {
   const [initialSave] = useState(() => readCityLocalSave() ?? freshCityLocalSave());
-  const [activeTab, setActiveTab] = useState<GameTab>('scenes');
   const [gameTime, setGameTime] = useState(initialSave.gameTime);
   const [districtId, setDistrictId] = useState<DistrictId>(initialSave.districtId);
   const [visitedSpots, setVisitedSpots] = useState<string[]>(initialSave.visits);
@@ -59,7 +58,10 @@ export function GameHub() {
   }, []);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setGameTime((time) => time + 1), 100);
+    // Batch five 100ms game units per UI update; preserve the 4320-unit/7.2-minute day.
+    const timer = window.setInterval(() => {
+      if (document.visibilityState !== 'hidden') setGameTime((time) => time + 5);
+    }, 500);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -214,28 +216,19 @@ export function GameHub() {
   const dayMinutes = Math.floor(((gameTime % GAME_TIME_UNITS_PER_DAY) + GAME_TIME_UNITS_PER_DAY) % GAME_TIME_UNITS_PER_DAY * 1440 / GAME_TIME_UNITS_PER_DAY);
   const displayTime = `${String(Math.floor(dayMinutes / 60)).padStart(2, '0')}:${String(dayMinutes % 60).padStart(2, '0')}`;
   return (
-    <div className="game-hub-mobile" data-view={activeTab}>
+    <div className="game-hub-mobile" data-view="scenes" data-play-mode="city-simulation">
       <header className="isc-game-header">
         <strong>Ice Snow City</strong>
         <span className="isc-game-header__time" aria-label={`城市时间 ${displayTime}`}><Clock aria-hidden="true" />{displayTime}</span>
         <span className="isc-game-header__funds" data-testid="isc-balance" aria-label={`ISC 余额 ${iscBalance}`}><Coins aria-hidden="true" />ISC {iscBalance.toLocaleString()}</span>
       </header>
-      <GlobalResourceHud state={coreResources} history={resourceTrendHistory} onCrisisAction={handleCrisisAction} initiallyCollapsed />
       {systemicResourceCrisis && <div data-testid="systemic-resource-crisis-pulse" className="systemic-resource-crisis-pulse" aria-label="系统性资源危机，三个或以上资源严重赤字" aria-live="assertive" />}
       {crisisResolutionPulse && <div data-testid="crisis-resolution-pulse" className="crisis-resolution-pulse" aria-label="危机已解除，资源状态恢复安全" aria-live="polite" />}
       {globalEventNotices.length > 0 && <GlobalEventNoticePanel initiallyCollapsed notices={globalEventNotices} history={globalEventHistory} onDismiss={(id) => setGlobalEventNotices((current) => current.filter((notice) => notice.id !== id))} onClear={() => setGlobalEventNotices([])} onHistoryDismiss={(id) => setGlobalEventHistory((current) => current.filter((notice) => notice.id !== id))} onHistoryClear={() => setGlobalEventHistory([])} />}
       {claimAnimation && <div key={claimAnimation.id} data-testid="isc-claim-animation" className="isc-claim-animation" role="status" aria-live="polite"><span className="isc-claim-animation__coin">ISC</span><strong>＋{claimAnimation.amount} ISC</strong><span className="isc-claim-animation__spark isc-claim-animation__spark--one" /><span className="isc-claim-animation__spark isc-claim-animation__spark--two" /><span className="isc-claim-animation__spark isc-claim-animation__spark--three" /></div>}
       <main className="isc-game-content">
-        {activeTab === 'scenes' ? (
-          <MicropolisCityScene gameTime={gameTime} cityFunds={micropolisFunds} iscBalance={iscBalance} onInjectIsc={handleInjectIsc} onFundsSnapshot={handleMicropolisFundsSnapshot} />
-        ) : (
-          <div className="isc-game-operations"><button className="isc-operations-back" type="button" onClick={() => setActiveTab('scenes')} aria-label="返回城市街区">‹ 返回城市街区</button><CoreResourceCyclePanel state={coreResources} lastEvents={coreCycleEvents} onRunCycle={handleRunCoreCycle} onCollect={handleCollect} buildingLevels={coreBuildingLevels} onUpgradeBuilding={handleUpgrade} operatingState={coreBuildingOperatingState} onToggleBuilding={handleToggle} /><section className="isc-daily-finance" data-testid="daily-finance-report" aria-labelledby="daily-finance-title"><div className="isc-daily-finance__header"><div><p className="isc-city-strategy__eyebrow">每日自动结算 · 第 {financeDay} 日</p><h2 id="daily-finance-title">城市经营财务报告</h2><p>当前日账本实时累计，跨过游戏内 24 小时后自动生成正式报告。</p></div><span className="isc-daily-finance__status">已保存 {financeReports.length} 天</span></div><div className="isc-daily-finance__metrics"><span>城市收入 <b>${financeLedger.cityRevenue.toLocaleString('zh-CN')}</b></span><span>城市支出 <b>${financeLedger.cityExpenses.toLocaleString('zh-CN')}</b></span><span>ISC 领取 <b>{financeLedger.iscClaimed}</b></span><span>ISC 消耗 <b>{financeLedger.iscSpent}</b></span><span>运营轮次 <b>{financeLedger.operatingCycles}</b></span></div>{financeReports.length > 0 ? <div className="isc-daily-finance__history"><strong>最近日报</strong>{financeReports.slice(0, 5).map((report) => <div key={`${report.day}-${report.generatedAt}`}><span>第 {report.day} 日</span><span>城市净变化 ${report.netCityFunds.toLocaleString('zh-CN')}</span><span>ISC 净变化 {report.netIsc}</span></div>)}</div> : <p className="isc-daily-finance__empty">尚未完成第一天，日报将在游戏内第 24 小时自动生成。</p>}</section><section className="isc-city-strategy" aria-labelledby="city-strategy-title"><div><p className="isc-city-strategy__eyebrow">轻量城市策略 · 已执行 {strategyUses} 次</p><h2 id="city-strategy-title">本轮做一个经营决策</h2><p>每个资源循环只能选择一次，消耗游戏内 ISC，不引入战斗或复杂建造。</p></div><div className="isc-city-strategy__actions">{CITY_STRATEGIES.map((strategy) => <button key={strategy.id} type="button" onClick={() => handleCityStrategy(strategy.id)} disabled={lastStrategyCycle === coreResources.cycle || iscBalance < strategy.cost} aria-label={`${strategy.label}，消耗 ${strategy.cost} ISC`}><strong>{strategy.label}</strong><span>{strategy.description}</span></button>)}</div></section></div>
-        )}
+        <MicropolisCityScene gameTime={gameTime} cityFunds={micropolisFunds} iscBalance={iscBalance} onInjectIsc={handleInjectIsc} onFundsSnapshot={handleMicropolisFundsSnapshot} />
       </main>
-      <nav className="isc-game-nav" aria-label="游戏主导航">
-        <button type="button" aria-current={activeTab === 'scenes' ? 'page' : undefined} onClick={() => setActiveTab('scenes')}><Landmark aria-hidden="true" />城市街区</button>
-        <button type="button" aria-current={activeTab === 'operations' ? 'page' : undefined} onClick={() => setActiveTab('operations')}><Coins aria-hidden="true" />城市运营</button>
-      </nav>
     </div>
   );
 }

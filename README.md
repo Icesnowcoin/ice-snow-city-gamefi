@@ -1,5 +1,7 @@
 # Ice Snow City — 冰雪城市轻量策略游戏
 
+[![CI/CD Pipeline](https://github.com/Icesnowcoin/ice-snow-city-gamefi/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/Icesnowcoin/ice-snow-city-gamefi/actions/workflows/ci-cd.yml)
+
 Ice Snow City 目前是**可玩的移动横屏网页开发预览**，不是已经正式发布的 iOS/Android 应用。玩家经营一座现实风格的冰雪城市；所有地块、建筑和物资都是游戏内容。**NFT 已彻底移除；ISC 保留为游戏内余额，可在游戏中领取、保存和消耗。钱包签名保留为可选的地址控制权验证，不用于 NFT 资产操作。**
 
 ## 现在可以玩什么
