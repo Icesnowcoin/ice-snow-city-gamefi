@@ -1,0 +1,189 @@
+{
+  "measuredAt": "2026-11-22T06:43:21.866Z",
+  "releaseBranch": "release/winter-city-playable-20261122",
+  "implementation": [
+    "Native-tool starter town: real roads, RCI lots, coal plant, power lines and parks; net starting capital $20,000, not operating revenue.",
+    "Native tile and ZONEBIT footprint driven winter 2.5D canvas renderer; no background-image city or fake occupancy.",
+    "Default inspect tool; zone/large-building footprint preview, cancellation without charges and native confirmation.",
+    "Stable lifetime callback hook rebuilds saved-city native census instead of retaining Haight statistics; saved map/mop payload preserved.",
+    "Powered intact building windows aligned to facades; undeveloped/unsupported/damaged/unpowered buildings do not get invented lights.",
+    "Single snow fill and compositor-managed day/night opacity preserve night lighting, traffic and glass UI."
+  ],
+  "starterEvidence": {
+    "warmupPhaseTicks": 560,
+    "warmupCityTimes": 35,
+    "maxWarmupCityTimes": 40,
+    "nativeEvaluatedPopulation": 460,
+    "nativeRoadTotal": 57,
+    "actualSingleHouseTiles": 7,
+    "nativeResidentialCensus": 7,
+    "nativeCommercialCensus": 0,
+    "nativeIndustrialCensus": 2,
+    "powerCoveragePercent": 100,
+    "netFunds": 20000,
+    "nativeConstructionCost": 4620,
+    "oneTimeCapitalGrant": 24620,
+    "commercialLot": "Remains truly undeveloped until native demand and simulation develop it."
+  },
+  "regression": {
+    "filesPassed": 19,
+    "testsPassed": 218,
+    "forcedRealWasm": "passed",
+    "typescript": "passed",
+    "productionBuild": "passed"
+  },
+  "phoneLandscapeSimulation": [
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "zones": [
+        {
+          "label": "住宅区",
+          "x": 46,
+          "y": 48,
+          "previewNoCharge": true,
+          "cancelNoCharge": true,
+          "nativeZoneBuilt": true
+        },
+        {
+          "label": "商业区",
+          "x": 67,
+          "y": 48,
+          "previewNoCharge": true,
+          "cancelNoCharge": true,
+          "nativeZoneBuilt": true
+        },
+        {
+          "label": "工业区",
+          "x": 70,
+          "y": 48,
+          "previewNoCharge": true,
+          "cancelNoCharge": true,
+          "nativeZoneBuilt": true
+        }
+      ],
+      "claimOnce": true,
+      "injectionDoesNotEarn": true,
+      "nativeWireTouch": true,
+      "nativeWireReload": true,
+      "sameDocumentReentries": 2,
+      "nativeCensusRestored": true,
+      "pause": true,
+      "touchDrag": true,
+      "zoom": true,
+      "mapAccess": {
+        "touchableFraction": 0.6,
+        "viewportHeightFraction": 0.8400240384615385
+      },
+      "errors": []
+    },
+    {
+      "viewport": {
+        "width": 667,
+        "height": 375
+      },
+      "zones": [
+        {
+          "label": "住宅区",
+          "x": 46,
+          "y": 48,
+          "previewNoCharge": true,
+          "cancelNoCharge": true,
+          "nativeZoneBuilt": true
+        },
+        {
+          "label": "商业区",
+          "x": 67,
+          "y": 48,
+          "previewNoCharge": true,
+          "cancelNoCharge": true,
+          "nativeZoneBuilt": true
+        },
+        {
+          "label": "工业区",
+          "x": 70,
+          "y": 48,
+          "previewNoCharge": true,
+          "cancelNoCharge": true,
+          "nativeZoneBuilt": true
+        }
+      ],
+      "claimOnce": true,
+      "injectionDoesNotEarn": true,
+      "nativeWireTouch": true,
+      "nativeWireReload": true,
+      "sameDocumentReentries": 2,
+      "nativeCensusRestored": true,
+      "pause": true,
+      "touchDrag": true,
+      "zoom": true,
+      "mapAccess": {
+        "touchableFraction": 0.575,
+        "viewportHeightFraction": 0.833625
+      },
+      "errors": []
+    }
+  ],
+  "performance": {
+    "method": "Production build; headless Chromium; 844x390 DPR2; desktop CPU throttling, NOT physical phone; instrumented Canvas/IDB",
+    "sampleMsPerScenario": 10000,
+    "budgets": {
+      "frameP95Ms": 75,
+      "mainThreadBusyRatio": 0.6
+    },
+    "initialFailure": {
+      "scenario": "day",
+      "frameP95Ms": 83.3,
+      "reason": "Exceeded unchanged 75ms budget before compositor/snow-fill fix."
+    },
+    "final": [
+      {
+        "scenario": "day",
+        "cpuRate": 4,
+        "startupMs": 4613,
+        "frameP95Ms": 66.7,
+        "mainThreadBusyPercent": 42.0,
+        "longTaskCount": 36,
+        "errors": []
+      },
+      {
+        "scenario": "night",
+        "cpuRate": 4,
+        "startupMs": 4881,
+        "frameP95Ms": 33.4,
+        "mainThreadBusyPercent": 29.0,
+        "longTaskCount": 15,
+        "errors": []
+      },
+      {
+        "scenario": "night-coverage",
+        "cpuRate": 4,
+        "startupMs": 4678,
+        "frameP95Ms": 66.6,
+        "mainThreadBusyPercent": 31.4,
+        "longTaskCount": 17,
+        "errors": []
+      }
+    ],
+    "diagnosticCss": null
+  },
+  "screenshots": {
+    "day": "city-day.png",
+    "night": "city-night.png",
+    "smallLandscape": "city-small-phone.png"
+  },
+  "testFixtureLimits": [
+    "Production Chromium touch emulation and CPU throttling, not physical iPhone/Android.",
+    "Claim test restores already-earned pending ISC; it is not evidence of sustainable native tax profit.",
+    "Night screenshot uses a calendar-only fixture and the actually saved native map, not fabricated buildings."
+  ],
+  "stillPending": [
+    "Final scene art across all building types; some native special/disaster tiles retain original atlas.",
+    "Physical-phone performance, long-session stability and thermal testing.",
+    "Native water production constraints: water remains auxiliary and does not stop native growth.",
+    "Full native simulation date/history persistence and cross-device/cloud saves.",
+    "Formal production deployment of this new checkpoint has not been independently verified."
+  ]
+}

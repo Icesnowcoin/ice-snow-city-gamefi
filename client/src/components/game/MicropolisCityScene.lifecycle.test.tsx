@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFallbackSession, createMicropolisBrowserSession, MICROPOLIS_HARD_TIMEOUTS, type MicropolisSession, type MicropolisSnapshot } from '@/game/micropolis/micropolisBridge';
 import { loadPersistedMicropolisCity, persistSerializedMicropolisCity, saveMicropolisSafetyCopy } from '@/game/micropolis/micropolisPersistence';
 import { createCityFrameLoop } from '@/game/micropolis/cityFrameLoop';
+import { initializeStarterTown } from '@/game/micropolis/micropolisStarterTown';
 import MicropolisCityScene from './MicropolisCityScene';
 
 const lifecycle = vi.hoisted(() => ({
@@ -37,6 +38,10 @@ vi.mock('@/game/micropolis/micropolisPersistence', () => ({
   loadPersistedMicropolisCity: vi.fn(),
   persistSerializedMicropolisCity: vi.fn(),
   saveMicropolisSafetyCopy: vi.fn(),
+}));
+
+vi.mock('@/game/micropolis/micropolisStarterTown', () => ({
+  initializeStarterTown: vi.fn(() => ({ center: { x: 60, y: 50 } })),
 }));
 
 // Capture callbacks without scheduling RAF or invoking the drawing code.
@@ -90,6 +95,7 @@ beforeEach(() => {
   vi.mocked(loadPersistedMicropolisCity).mockResolvedValue(null);
   vi.mocked(persistSerializedMicropolisCity).mockResolvedValue('indexeddb');
   vi.mocked(createCityFrameLoop).mockImplementation(() => ({ invalidate: lifecycle.invalidate, stop: lifecycle.stop }));
+  vi.mocked(initializeStarterTown).mockReturnValue({ center: { x: 60, y: 50 } } as ReturnType<typeof initializeStarterTown>);
 });
 
 afterEach(() => {
@@ -141,7 +147,7 @@ describe('MicropolisCityScene lifecycle', () => {
     vi.mocked(createMicropolisBrowserSession).mockResolvedValue(created);
     const { onFundsSnapshot, options, unmount } = mountScene();
     await settle();
-    expect(onFundsSnapshot).toHaveBeenCalledWith(100000);
+    expect(onFundsSnapshot).toHaveBeenCalledWith(100000, true);
     expect(screen.getByRole('button', { name: '道路$10' })).toBeEnabled();
 
     act(() => { options.simulate(); });
@@ -251,8 +257,9 @@ describe('MicropolisCityScene playable controls', () => {
     vi.mocked(createMicropolisBrowserSession).mockReturnValue(pending.promise);
     const claim = vi.fn();
     mountScene({ pendingIsc: 3, onCollectIsc: claim });
-    expect(screen.getByRole('button', { name: '领取 3 ISC' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: '领取 3 ISC' })).not.toBeInTheDocument();
     await settle(() => pending.resolve(created));
+    fireEvent.click(screen.getByRole('button', { name: /城市财政/ }));
     fireEvent.click(screen.getByRole('button', { name: '领取 3 ISC' }));
     expect(claim).toHaveBeenCalledTimes(1);
     expect(created.injectFunds).not.toHaveBeenCalled();
@@ -263,6 +270,7 @@ describe('MicropolisCityScene playable controls', () => {
     const claim = vi.fn();
     mountScene({ pendingIsc: 0, onCollectIsc: claim });
     await settle();
+    fireEvent.click(screen.getByRole('button', { name: /城市财政/ }));
     fireEvent.click(screen.getByRole('button', { name: '领取 0 ISC' }));
     expect(claim).not.toHaveBeenCalled();
   });
@@ -295,6 +303,7 @@ describe('MicropolisCityScene playable controls', () => {
     const canvas = screen.getByLabelText('可拖拽的城市网格地图');
     Object.defineProperty(canvas, 'setPointerCapture', { configurable: true, value: vi.fn() });
     fireEvent.click(screen.getByRole('button', { name: '放大地图' }));
+    fireEvent.click(screen.getByRole('button', { name: '道路$10' }));
     const x = bounds.width / 2 + 1.5 * 16 * 1.5;
     const y = bounds.height / 2 + .5 * 16 * 1.5;
     pointer(canvas, 'pointerdown', x, y);
@@ -324,5 +333,67 @@ describe('MicropolisCityScene playable controls', () => {
     await settle();
     fireEvent.click(screen.getByRole('button', { name: '查看供电供水覆盖' }));
     expect(screen.getByLabelText('供电供水覆盖图例')).toHaveTextContent('目前不会因缺水停产');
+  });
+});
+
+
+describe('Map-first construction safety and new-city protection', () => {
+  it('only initializes a starter town for a session with no persisted city', async () => {
+    const created = mockSession();
+    vi.mocked(createMicropolisBrowserSession).mockResolvedValue(created);
+    const { onFundsSnapshot } = mountScene();
+    await settle();
+    expect(initializeStarterTown).toHaveBeenCalledExactlyOnceWith(created);
+    expect(onFundsSnapshot).toHaveBeenCalledWith(100000, true);
+    cleanup();
+    vi.mocked(initializeStarterTown).mockClear();
+    const restored = mockSession();
+    vi.mocked(createMicropolisBrowserSession).mockResolvedValue(restored);
+    vi.mocked(loadPersistedMicropolisCity).mockResolvedValue({ save: { version: 1, width: 120, height: 100, mapData: '', mopData: '' }, backend: 'indexeddb' });
+    mountScene();
+    await settle();
+    expect(restored.restoreCitySnapshot).toHaveBeenCalledTimes(1);
+    expect(initializeStarterTown).not.toHaveBeenCalled();
+  });
+  it('blocks an unrecoverable save rather than starting over and overwriting it', async () => {
+    const created = mockSession();
+    created.restoreCitySnapshot.mockImplementation(() => { throw new Error('corrupt'); });
+    vi.mocked(createMicropolisBrowserSession).mockResolvedValue(created);
+    vi.mocked(loadPersistedMicropolisCity).mockResolvedValue({ save: { version: 1, width: 120, height: 100, mapData: '', mopData: '' }, backend: 'indexeddb' });
+    mountScene();
+    await settle();
+    expect(screen.getByRole('alert')).toHaveTextContent('原存档已保留');
+    expect(initializeStarterTown).not.toHaveBeenCalled();
+    expect(persistSerializedMicropolisCity).not.toHaveBeenCalled();
+    expect(created.dispose).toHaveBeenCalledTimes(1);
+  });
+  it('starts in view mode and only submits a planned zone after explicit confirmation', async () => {
+    const created = mockSession();
+    vi.mocked(createMicropolisBrowserSession).mockResolvedValue(created);
+    vi.spyOn(HTMLCanvasElement.prototype, 'getBoundingClientRect').mockReturnValue({ left: 0, top: 0, width: 844, height: 300, right: 844, bottom: 300 } as DOMRect);
+    mountScene();
+    await settle();
+    const canvas = screen.getByLabelText('可拖拽的城市网格地图');
+    Object.defineProperty(canvas, 'setPointerCapture', { configurable: true, value: vi.fn() });
+    const tap = () => {
+      for (const type of ['pointerdown', 'pointerup']) {
+        const event = new MouseEvent(type, { bubbles: true, clientX: 432, clientY: 160 });
+        Object.defineProperties(event, { pointerId: { value: 1 }, isPrimary: { value: true } });
+        fireEvent(canvas, event);
+      }
+    };
+    tap();
+    expect(created.applyTool).not.toHaveBeenCalled();
+    expect(screen.queryByLabelText('确认建造')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '住宅区$100' }));
+    tap();
+    expect(screen.getByTestId('city-placement-footprint')).toBeInTheDocument();
+    expect(created.applyTool).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: '取消建造' }));
+    expect(created.applyTool).not.toHaveBeenCalled();
+    tap();
+    fireEvent.click(screen.getByRole('button', { name: '确认建造' }));
+    expect(created.applyTool).toHaveBeenCalledExactlyOnceWith('residential', 60, 50);
+    expect(screen.queryByLabelText('确认建造')).not.toBeInTheDocument();
   });
 });

@@ -484,3 +484,21 @@ it.each([true, false])('does not turn injected ISC into claimable revenue (initi
     financeLedger: { iscSpent: 1, cityRevenue: 1000, iscClaimed: 1 },
   });
 });
+
+
+it('records new-town capital as the opening balance rather than expense or ISC income', () => {
+  render(<GameHub />);
+  act(() => { (sceneMock.props!.onFundsSnapshot as (funds: number, capital?: boolean) => void)(20000, true); });
+  fireEvent(window, new Event('pagehide'));
+  expect(readCityLocalSave()).toMatchObject({
+    micropolisFunds: 20000,
+    resources: { pendingIsc: 0 },
+    financeLedger: { openingCityFunds: 20000, cityRevenue: 0, cityExpenses: 0 },
+  });
+  act(() => { sceneMock.props!.onFundsSnapshot(19900); });
+  fireEvent(window, new Event('pagehide'));
+  expect(readCityLocalSave()?.financeLedger.cityExpenses).toBe(100);
+  act(() => { sceneMock.props!.onFundsSnapshot(20900); });
+  fireEvent(window, new Event('pagehide'));
+  expect(readCityLocalSave()).toMatchObject({ resources: { pendingIsc: 1 }, financeLedger: { cityRevenue: 1000, cityExpenses: 100, openingCityFunds: 20000 } });
+});

@@ -193,10 +193,13 @@ export function GameHub() {
     else pushGlobalNotices([{ message: `${id === 'production' ? '生产区' : '商业中心'}已经停机。`, kind: 'info' }]);
   };
 
-  const handleMicropolisFundsSnapshot = (nextFunds: number) => {
+  const handleMicropolisFundsSnapshot = (nextFunds: number, newCityCapital = false) => {
     const previousFunds = lastMicropolisFundsRef.current;
     const injected = externalFundsInjectionRef.current;
     const observedDelta = previousFunds === null ? 0 : nextFunds - previousFunds;
+    if (newCityCapital && previousFunds === null) {
+      setFinanceLedger(ledger => ({ ...ledger, openingCityFunds: nextFunds }));
+    }
     const operationalDelta = Math.max(0, observedDelta - injected);
     externalFundsInjectionRef.current = 0;
     lastMicropolisFundsRef.current = nextFunds;

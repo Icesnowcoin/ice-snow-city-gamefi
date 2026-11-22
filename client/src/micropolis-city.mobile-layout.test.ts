@@ -2,35 +2,37 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 const stylesheet = readFileSync(join(process.cwd(), 'client/src/micropolis-city.css'), 'utf8');
-const landscape = stylesheet.slice(stylesheet.lastIndexOf('@media (orientation: landscape) and (max-height: 500px)'));
-describe('Micropolis mobile landscape layout', () => {
-  it('keeps the map as the primary game surface on short landscape screens', () => {
-    expect(landscape).toMatch(/\.isc-micropolis-city__map-wrap \{ position: absolute; inset: 0 0 2\.1rem;/);
-    expect(landscape).toMatch(/\.isc-micropolis-city__toolbar \{ position: absolute; inset: auto 0 1\.45rem;/);
-    expect(landscape).toMatch(/\.isc-micropolis-city__feedback \{ position: absolute; inset: auto 0 0;/);
+describe('Micropolis map-first mobile layout', () => {
+  it('uses a full game map with overlapping tools, not stacked dashboard rows', () => {
+    expect(stylesheet).toMatch(/\.isc-micropolis-city__map-wrap \{ position: absolute; inset: 0 0 1\.5rem;/);
+    expect(stylesheet).toMatch(/\.isc-micropolis-city__toolbar \{ position: absolute;/);
+    expect(stylesheet).toMatch(/\.isc-micropolis-city__feedback \{ position: absolute;/);
   });
-  it('preserves touch-friendly map interaction and compact floating utility feedback', () => {
+  it('keeps the collapsed resource UI compact and reveals detail only on demand', () => {
+    expect(stylesheet).toMatch(/\.isc-micropolis-city__utility-hud[^\n]*width: auto/);
+    expect(stylesheet).toMatch(/\.isc-micropolis-city__utility-hud\.is-expanded[^\n]*overflow-y: auto/);
     expect(stylesheet).toMatch(/\.isc-micropolis-city__canvas[^\n]*touch-action: none/);
-    expect(landscape).toMatch(/\.isc-micropolis-city__utility-hud \{ top: 2\.6rem; width: min\(13rem, 30vw\)/);
-    expect(landscape).toMatch(/\.isc-micropolis-city__economy-actions button \{ min-height: 36px;/);
   });
-  it('does not reserve the removed bottom navigation or duplicate a large city title', () => {
-    expect(stylesheet).toContain('.game-hub-mobile[data-play-mode="city-simulation"] .isc-game-content { padding-bottom: env(safe-area-inset-bottom, 0px); }');
-    expect(landscape).toContain('.isc-micropolis-city__topbar > div { display: none; }');
-    expect(landscape).toMatch(/\.isc-micropolis-city__stats[^\n]*grid-template-columns: repeat\(3,/);
+  it('reduces the phone header and removes the duplicate title without dropping time or ISC', () => {
+    expect(stylesheet).toContain('.isc-micropolis-city__topbar > div { display: none; }');
+    expect(stylesheet).toContain('padding-top: calc(2.4rem + env(safe-area-inset-top))');
+    expect(stylesheet).toContain('.isc-game-header__time');
+    expect(stylesheet).toContain('.isc-game-header__funds');
   });
-  it('keeps the ISC actions in a local panel instead of another full-width map band', () => {
-    for (const panel of ['topbar', 'stats', 'economy']) {
-      expect(landscape).toContain(`.isc-micropolis-city__${panel} { position: absolute;`);
-    }
-    expect(landscape).toMatch(/\.isc-micropolis-city__economy[^\n]*left: auto; right: \.5rem; width: min\(19rem, 44vw\)/);
-    expect(landscape).toContain('.isc-micropolis-city__economy-actions { width: 100%; }');
-    expect(landscape).toMatch(/\.isc-micropolis-city__utility-hud\.is-expanded[^\n]*overflow-y: auto/);
+  it('keeps the optional ISC finance panel local to the map', () => {
+    expect(stylesheet).toMatch(/\.isc-micropolis-city__economy \{ position: absolute;/);
+    expect(stylesheet).toMatch(/\.isc-micropolis-city__finance-toggle[^\n]*min-height: 44px/);
+    expect(stylesheet).toMatch(/\.isc-micropolis-city__economy-actions button[^\n]*min-height: 44px/);
   });
-  it('keeps large zoom targets in a small floating group rather than shrinking the map', () => {
-    expect(stylesheet).toMatch(/\.isc-micropolis-city__viewport-controls \{ position: absolute;/);
+  it('has at least 44px touch targets and nonblocking construction footprints', () => {
     expect(stylesheet).toMatch(/\.isc-micropolis-city__viewport-controls button \{ min-width: 44px; min-height: 44px;/);
-    expect(landscape).toContain('.isc-micropolis-city__viewport-controls { top: 2.9rem; bottom: auto; }');
-    expect(stylesheet).toContain('.isc-micropolis-city__economy-actions button.is-claim');
+    expect(stylesheet).toMatch(/\.isc-micropolis-city__toolbar button[^\n]*min-height: 58px/);
+    expect(stylesheet).toMatch(/\.isc-micropolis-city__placement[^\n]*pointer-events: none/);
+    expect(stylesheet).toMatch(/\.isc-micropolis-city__construction button[^\n]*min-height: 44px/);
+  });
+  it('composites the changing day/night opacity without removing night effects', () => {
+    expect(stylesheet).toContain('.isc-micropolis-city__day-night, .isc-micropolis-city__lighting-canvas { will-change: opacity; }');
+    expect(stylesheet).toMatch(/\.isc-micropolis-city__day-night[^\n]*mix-blend-mode: multiply/);
+    expect(stylesheet).toMatch(/\.isc-micropolis-city__lighting-canvas[^\n]*mix-blend-mode: screen/);
   });
 });

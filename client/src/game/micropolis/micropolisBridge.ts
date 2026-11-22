@@ -305,9 +305,11 @@ const CALLBACK_METHODS = [
   'updatePaused', 'updateSpeed', 'updateTaxRate',
 ] as const;
 
-function createNoopCallback(engine: EngineModule): EngineCallback {
+function createNoopCallback(engine: EngineModule, onNewGame?: () => void): EngineCallback {
   if (typeof engine.JSCallback !== 'function') throw new Error('WASM JSCallback export is unavailable');
-  return new engine.JSCallback(Object.fromEntries(CALLBACK_METHODS.map((name) => [name, () => undefined])));
+  return new engine.JSCallback(Object.fromEntries(CALLBACK_METHODS.map((name) => [name,
+    name === 'newGame' ? () => onNewGame?.() : () => undefined,
+  ])));
 }
 
 function mapViews(engine: EngineModule, city: EngineCity): { mapData: Uint16Array; mopData: Uint16Array } {
@@ -430,12 +432,15 @@ export async function createMicropolisSession(assets?: CachedMicropolisAssets): 
   let engine: EngineModule | undefined;
   let city: EngineCity | undefined;
   let callback: EngineCallback | undefined;
+  // Keep ONE native callback for the city's lifetime. setCallback deletes the
+  // previous callback in this runtime; replacing it during restore is unsafe.
+  let restoreDuringInit: (() => void) | undefined;
   try {
     engine = await withMicropolisHardTimeout(loadMicropolisModule(assets, true), MICROPOLIS_HARD_TIMEOUTS.module, 'load-module');
     stage = 'construct';
     city = await withMicropolisHardTimeout(Promise.resolve(new engine.Micropolis()), MICROPOLIS_HARD_TIMEOUTS.city, 'construct');
     stage = 'callback-create';
-    callback = createNoopCallback(engine);
+    callback = createNoopCallback(engine, () => restoreDuringInit?.());
     stage = 'callback-bind';
     city.setCallback(callback, {});
     stage = 'views-before-init';
@@ -497,8 +502,40 @@ export async function createMicropolisSession(assets?: CachedMicropolisAssets): 
       },
       restoreCitySnapshot(serialized) {
         const save = parseMicropolisCity(serialized);
-        restoreMicropolisCity(save, session.width, session.height, session.mapData, session.mopData);
-        if (Number.isFinite(save.funds)) city.setFunds(Math.max(0, Math.round(save.funds!)));
+        // Fully decode/validate BEFORE native init can clear the current city.
+        // Never replace a bad/old save with a starter town or write back to storage.
+        const savedMap = new Uint16Array(session.mapData.length);
+        const savedMop = new Uint16Array(session.mopData.length);
+        restoreMicropolisCity(save, session.width, session.height, savedMap, savedMop);
+        const funds = Number.isFinite(save.funds) ? Math.max(0, Math.round(save.funds!)) : Number(city.totalFunds);
+        const copySavedPayload = () => {
+          views = mapViews(engine, city);
+          session.mapData = views.mapData;
+          session.mopData = views.mopData;
+          session.mapData.set(savedMap);
+          session.mopData.set(savedMop);
+        };
+        // Shipped init: simInit -> clearMap -> newGame callback -> initSimMemory
+        // -> clearCensus -> mapScan -> doPowerScan. Load the user's exact saved
+        // bytes in that stable callback so native scans the saved city, not Haight.
+        // doSimInit/mapScan/getPopulation are not exported by this WASM.
+        restoreDuringInit = copySavedPayload;
+        try { city.init(); } finally { restoreDuringInit = undefined; }
+        copySavedPayload(); // Loading scans may grow zones; do not overwrite a save.
+        city.setFunds(funds);
+        city.setEnableDisasters(false);
+        city.setSpeed(3);
+        city.setPasses(1);
+        city.simPaused = false;
+        // Exactly ONE real 16-phase cycle: phase0 evaluates the restored census,
+        // remaining phases rebuild it/power. No fake counters, clock rewind, taxes,
+        // or hidden operating loss (native init time50 ->51 cannot hit annual48).
+        // v1 saves still lack full native clock/history state: year/month restoration
+        // remains unsupported; this is not a full native .cty load.
+        for (let phase = 0; phase < 16; phase += 1) session.tick();
+        copySavedPayload(); // Preserve player map/mop byte-for-byte at handoff.
+        city.simUpdate();
+        city.updateMaps();
         views = mapViews(engine, city);
         session.mapData = views.mapData;
         session.mopData = views.mopData;
