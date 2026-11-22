@@ -19,6 +19,8 @@ type GameTab = 'scenes' | 'operations';
 export function GameHub() {
   const [initialSave] = useState(() => readCityLocalSave() ?? freshCityLocalSave());
   const [gameTime, setGameTime] = useState(initialSave.gameTime);
+  const [simulationPaused, setSimulationPaused] = useState(false);
+  const simulationPausedRef = useRef(false);
   const [districtId, setDistrictId] = useState<DistrictId>(initialSave.districtId);
   const [visitedSpots, setVisitedSpots] = useState<string[]>(initialSave.visits);
   const [resupplyCount, setResupplyCount] = useState(initialSave.resupplyCount);
@@ -48,6 +50,8 @@ export function GameHub() {
   const latestSaveRef = useRef<CityLocalSave>(initialSave);
   const lastMicropolisFundsRef = useRef<number | null>(null);
   const externalFundsInjectionRef = useRef(0);
+  const pendingIscRef = useRef(initialSave.resources.pendingIsc);
+  pendingIscRef.current = coreResources.pendingIsc;
   latestSaveRef.current = { version: 1, gameTime, districtId, virtualAssets: iscBalance, micropolisFunds, micropolisRevenueCarry, financeDay, financeLedger, financeReports, resources: coreResources, levels: coreBuildingLevels, operating: coreBuildingOperatingState, visits: visitedSpots, resupplyCount, supplyObjectiveCompleted, strategyUses, lastStrategyCycle };
 
   useEffect(() => {
@@ -60,10 +64,16 @@ export function GameHub() {
   useEffect(() => {
     // Batch five 100ms game units per UI update; preserve the 4320-unit/7.2-minute day.
     const timer = window.setInterval(() => {
-      if (document.visibilityState !== 'hidden') setGameTime((time) => time + 5);
+      // Skip paused/hidden ticks entirely: resuming never catches up elapsed time.
+      if (!simulationPausedRef.current && document.visibilityState !== 'hidden') setGameTime((time) => time + 5);
     }, 500);
     return () => window.clearInterval(timer);
   }, []);
+
+  const handlePauseChange = (paused: boolean) => {
+    simulationPausedRef.current = paused;
+    setSimulationPaused(paused);
+  };
 
   const currentGameDay = getGameDay(gameTime);
   useEffect(() => {
@@ -166,10 +176,12 @@ export function GameHub() {
     pushGlobalNotices([result.event]);
   };
   const handleCollect = () => {
-    if (!coreResources.pendingIsc) return;
-    const amount = coreResources.pendingIsc;
+    const amount = pendingIscRef.current;
+    if (amount <= 0) return;
+    // Consume synchronously before React renders, so the same callback cannot claim twice.
+    pendingIscRef.current = 0;
     setIscBalance((current) => current + amount);
-    setCoreResources(collectCoreIsc(coreResources));
+    setCoreResources((current) => collectCoreIsc(current));
     setFinanceLedger((ledger) => ({ ...ledger, iscClaimed: ledger.iscClaimed + amount }));
     setClaimAnimation({ id: Date.now(), amount });
     window.setTimeout(() => setClaimAnimation(null), 1450);
@@ -196,6 +208,7 @@ export function GameHub() {
     setMicropolisRevenueCarry(settled.carry);
     setFinanceLedger((ledger) => ({ ...ledger, cityRevenue: ledger.cityRevenue + operationalDelta }));
     if (!settled.earned) return;
+    pendingIscRef.current += settled.earned;
     setCoreResources((current) => ({ ...current, pendingIsc: current.pendingIsc + settled.earned }));
     pushGlobalNotices([{ message: `城市财政结算：Micropolis 盈余 $${operationalDelta.toLocaleString('zh-CN')}，新增 ${settled.earned} ISC 待领取。`, kind: 'success' }]);
   };
@@ -227,7 +240,7 @@ export function GameHub() {
       {globalEventNotices.length > 0 && <GlobalEventNoticePanel initiallyCollapsed notices={globalEventNotices} history={globalEventHistory} onDismiss={(id) => setGlobalEventNotices((current) => current.filter((notice) => notice.id !== id))} onClear={() => setGlobalEventNotices([])} onHistoryDismiss={(id) => setGlobalEventHistory((current) => current.filter((notice) => notice.id !== id))} onHistoryClear={() => setGlobalEventHistory([])} />}
       {claimAnimation && <div key={claimAnimation.id} data-testid="isc-claim-animation" className="isc-claim-animation" role="status" aria-live="polite"><span className="isc-claim-animation__coin">ISC</span><strong>＋{claimAnimation.amount} ISC</strong><span className="isc-claim-animation__spark isc-claim-animation__spark--one" /><span className="isc-claim-animation__spark isc-claim-animation__spark--two" /><span className="isc-claim-animation__spark isc-claim-animation__spark--three" /></div>}
       <main className="isc-game-content">
-        <MicropolisCityScene gameTime={gameTime} cityFunds={micropolisFunds} iscBalance={iscBalance} onInjectIsc={handleInjectIsc} onFundsSnapshot={handleMicropolisFundsSnapshot} />
+        <MicropolisCityScene gameTime={gameTime} cityFunds={micropolisFunds} iscBalance={iscBalance} pendingIsc={coreResources.pendingIsc} onCollectIsc={handleCollect} paused={simulationPaused} onPauseChange={handlePauseChange} onInjectIsc={handleInjectIsc} onFundsSnapshot={handleMicropolisFundsSnapshot} />
       </main>
     </div>
   );

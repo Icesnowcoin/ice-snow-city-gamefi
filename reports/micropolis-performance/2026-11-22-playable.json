@@ -1,0 +1,353 @@
+{
+  "coreRegression": {
+    "files": 15,
+    "tests": 131,
+    "passed": true,
+    "realWasmSmoke": true,
+    "typecheck": true,
+    "productionBuild": true
+  },
+  "nativePower": {
+    "disconnectedCoverage": 0,
+    "connectedCoverage": 100,
+    "wireCount": 11,
+    "nativeCost": 55,
+    "ticksBefore": 256,
+    "ticksAfter": 256,
+    "manualPowerBitWrites": false
+  },
+  "nativeLifecycle": {
+    "sameJsModuleSequentialSessions": 4,
+    "concurrentIndependentSessions": 2,
+    "passed": true
+  },
+  "defaultNativeSimulation": {
+    "speed": 3,
+    "ticks": 32,
+    "cycleBefore": 0,
+    "cycleAfter": 2,
+    "fallback": false
+  },
+  "browserGameplay": {
+    "method": "Local production Chromium, touch emulation, DPR2; NOT physical iPhone or Android",
+    "results": [
+      {
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "fixture": "Restore 2 ISC balance and 3 already-earned pending ISC; not a live tax-income benchmark",
+        "claimOnce": true,
+        "injectionDoesNotEarn": true,
+        "nativeWireTouch": true,
+        "nativeWireReload": true,
+        "sameDocumentReentries": 2,
+        "realMapSize": "120x100",
+        "mapAccess": {
+          "touchableFraction": 0.575,
+          "viewportHeightFraction": 0.7713141025641026
+        },
+        "pausedStable": true,
+        "pausedClockStable": true,
+        "zoomChangesViewport": true,
+        "zoomDoesNotBuildOrSpend": true,
+        "touchBuild": true,
+        "touchDrag": true,
+        "dragDoesNotBuild": true,
+        "pagehideSafetyCopy": true,
+        "reloadRestoresRoadAndFunds": true,
+        "screenshot": "/home/ubuntu/isc-playable-delivery/city-playable.png",
+        "errors": []
+      },
+      {
+        "viewport": {
+          "width": 667,
+          "height": 375
+        },
+        "fixture": "Restore 2 ISC balance and 3 already-earned pending ISC; not a live tax-income benchmark",
+        "claimOnce": true,
+        "injectionDoesNotEarn": true,
+        "nativeWireTouch": true,
+        "nativeWireReload": true,
+        "sameDocumentReentries": 2,
+        "realMapSize": "120x100",
+        "mapAccess": {
+          "touchableFraction": 0.475,
+          "viewportHeightFraction": 0.7621666666666667
+        },
+        "pausedStable": true,
+        "pausedClockStable": true,
+        "zoomChangesViewport": true,
+        "zoomDoesNotBuildOrSpend": true,
+        "touchBuild": true,
+        "touchDrag": true,
+        "dragDoesNotBuild": true,
+        "pagehideSafetyCopy": true,
+        "reloadRestoresRoadAndFunds": true,
+        "screenshot": "/tmp/isc-playable-screenshots/667x375-gameplay.png",
+        "errors": []
+      }
+    ]
+  },
+  "cpu4Performance": {
+    "measuredAt": "2026-11-22T05:43:06.142Z",
+    "method": "Production build; headless Chromium; 844x390 DPR2; desktop CPU throttling, NOT physical phone; instrumented Canvas/IDB",
+    "profileEnabled": false,
+    "diagnosticCss": null,
+    "results": [
+      {
+        "scenario": "day",
+        "startupMs": 4411,
+        "sampleMs": 10000,
+        "cpuRate": 4,
+        "taskTimeMs": 4808.485,
+        "jsHeapMiB": 9.643413543701172,
+        "drawImage": 8910,
+        "clearRect": 22,
+        "radialGradient": 0,
+        "linearGradient": 0,
+        "idbWrites": 2,
+        "localWrites": 6,
+        "timer900": 0,
+        "frameCount": 390,
+        "frameP50Ms": 16.699999999999818,
+        "frameP95Ms": 66.69999999999891,
+        "frameP99Ms": 133.3000000000011,
+        "longTaskCount": 25,
+        "longTaskTotalMs": 2047,
+        "maxLongTaskMs": 139,
+        "canvasSize": {
+          "width": 844,
+          "height": 300.8125
+        },
+        "assets": [
+          {
+            "url": "/assets/index-BZ5TeC3i.js",
+            "bytes": 340415,
+            "transfer": 340715
+          },
+          {
+            "url": "/umami",
+            "bytes": 0,
+            "transfer": 0
+          },
+          {
+            "url": "/assets/GameHub-DtXtDz0j.js",
+            "bytes": 156729,
+            "transfer": 157029
+          },
+          {
+            "url": "/assets/info-BR1zrXW6.js",
+            "bytes": 204,
+            "transfer": 504
+          },
+          {
+            "url": "/assets/zap-D0JlTKOU.js",
+            "bytes": 262,
+            "transfer": 562
+          },
+          {
+            "url": "/micropolis/micropolisengine.wasm",
+            "bytes": 436059,
+            "transfer": 436359
+          },
+          {
+            "url": "/micropolis/micropolisengine.data",
+            "bytes": 867840,
+            "transfer": 868140
+          }
+        ],
+        "cpuHotspots": [],
+        "errors": [],
+        "gameplay": {
+          "realMapSize": "120x100",
+          "mapAccess": {
+            "touchableFraction": 0.575,
+            "viewportHeightFraction": 0.7713141025641026
+          },
+          "pausedStable": true,
+          "pausedClockStable": true,
+          "zoomChangesViewport": true,
+          "zoomDoesNotBuildOrSpend": true,
+          "touchBuild": true,
+          "touchDrag": true,
+          "dragDoesNotBuild": true,
+          "pagehideSafetyCopy": true,
+          "reloadRestoresRoadAndFunds": true,
+          "screenshot": "/tmp/isc-gameplay-screenshots/day-gameplay.png"
+        }
+      },
+      {
+        "scenario": "night",
+        "startupMs": 4279,
+        "sampleMs": 10000,
+        "cpuRate": 4,
+        "taskTimeMs": 4550.1539999999995,
+        "jsHeapMiB": 13.81307601928711,
+        "drawImage": 30244,
+        "clearRect": 208,
+        "radialGradient": 0,
+        "linearGradient": 0,
+        "idbWrites": 2,
+        "localWrites": 6,
+        "timer900": 0,
+        "frameCount": 426,
+        "frameP50Ms": 16.699999999999818,
+        "frameP95Ms": 66.60000000000036,
+        "frameP99Ms": 150,
+        "longTaskCount": 19,
+        "longTaskTotalMs": 2095,
+        "maxLongTaskMs": 180,
+        "canvasSize": {
+          "width": 844,
+          "height": 300.8125
+        },
+        "assets": [
+          {
+            "url": "/assets/index-BZ5TeC3i.js",
+            "bytes": 340415,
+            "transfer": 340715
+          },
+          {
+            "url": "/umami",
+            "bytes": 0,
+            "transfer": 0
+          },
+          {
+            "url": "/assets/GameHub-DtXtDz0j.js",
+            "bytes": 156729,
+            "transfer": 157029
+          },
+          {
+            "url": "/assets/info-BR1zrXW6.js",
+            "bytes": 204,
+            "transfer": 504
+          },
+          {
+            "url": "/assets/zap-D0JlTKOU.js",
+            "bytes": 262,
+            "transfer": 562
+          },
+          {
+            "url": "/micropolis/micropolisengine.wasm",
+            "bytes": 436059,
+            "transfer": 436359
+          },
+          {
+            "url": "/micropolis/micropolisengine.data",
+            "bytes": 867840,
+            "transfer": 868140
+          }
+        ],
+        "cpuHotspots": [],
+        "errors": [],
+        "gameplay": {
+          "realMapSize": "120x100",
+          "mapAccess": {
+            "touchableFraction": 0.575,
+            "viewportHeightFraction": 0.7713141025641026
+          },
+          "pausedStable": true,
+          "pausedClockStable": true,
+          "zoomChangesViewport": true,
+          "zoomDoesNotBuildOrSpend": true,
+          "touchBuild": true,
+          "touchDrag": true,
+          "dragDoesNotBuild": true,
+          "pagehideSafetyCopy": true,
+          "reloadRestoresRoadAndFunds": true,
+          "screenshot": "/tmp/isc-gameplay-screenshots/night-gameplay.png"
+        }
+      },
+      {
+        "scenario": "night-coverage",
+        "startupMs": 3898,
+        "sampleMs": 10000,
+        "cpuRate": 4,
+        "taskTimeMs": 4259.974999999999,
+        "jsHeapMiB": 13.93239974975586,
+        "drawImage": 31189,
+        "clearRect": 217,
+        "radialGradient": 0,
+        "linearGradient": 0,
+        "idbWrites": 2,
+        "localWrites": 7,
+        "timer900": 0,
+        "frameCount": 448,
+        "frameP50Ms": 16.699999999999818,
+        "frameP95Ms": 50,
+        "frameP99Ms": 116.70000000000073,
+        "longTaskCount": 19,
+        "longTaskTotalMs": 1934,
+        "maxLongTaskMs": 170,
+        "canvasSize": {
+          "width": 844,
+          "height": 300.8125
+        },
+        "assets": [
+          {
+            "url": "/assets/index-BZ5TeC3i.js",
+            "bytes": 340415,
+            "transfer": 340715
+          },
+          {
+            "url": "/umami",
+            "bytes": 0,
+            "transfer": 0
+          },
+          {
+            "url": "/assets/GameHub-DtXtDz0j.js",
+            "bytes": 156729,
+            "transfer": 157029
+          },
+          {
+            "url": "/assets/info-BR1zrXW6.js",
+            "bytes": 204,
+            "transfer": 504
+          },
+          {
+            "url": "/assets/zap-D0JlTKOU.js",
+            "bytes": 262,
+            "transfer": 562
+          },
+          {
+            "url": "/micropolis/micropolisengine.wasm",
+            "bytes": 436059,
+            "transfer": 436359
+          },
+          {
+            "url": "/micropolis/micropolisengine.data",
+            "bytes": 867840,
+            "transfer": 868140
+          }
+        ],
+        "cpuHotspots": [],
+        "errors": [],
+        "gameplay": {
+          "realMapSize": "120x100",
+          "mapAccess": {
+            "touchableFraction": 0.5125,
+            "viewportHeightFraction": 0.7713141025641026
+          },
+          "pausedStable": true,
+          "pausedClockStable": true,
+          "zoomChangesViewport": true,
+          "zoomDoesNotBuildOrSpend": true,
+          "touchBuild": true,
+          "touchDrag": true,
+          "dragDoesNotBuild": true,
+          "pagehideSafetyCopy": true,
+          "reloadRestoresRoadAndFunds": true,
+          "screenshot": "/tmp/isc-gameplay-screenshots/night-coverage-gameplay.png"
+        }
+      }
+    ]
+  },
+  "limitations": [
+    "Desktop Chromium with touch emulation is not a physical phone test",
+    "Claim browser check restores already-earned pending ISC from a save fixture; it is not a live tax profitability test",
+    "Water remains auxiliary coverage, not native production gating",
+    "Native power scans take simulation cycles; wire construction does not instantly supply a region",
+    "Physical-phone and sustained thermal checks and current production deployment are not confirmed"
+  ]
+}

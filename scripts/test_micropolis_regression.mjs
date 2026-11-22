@@ -10,6 +10,7 @@ const steps = [
       'client/src/game/micropolis/micropolisWasm.integration.test.ts',
       'client/src/game/micropolis/micropolisPersistence.test.ts',
       'client/src/game/micropolis/cityFrameLoop.test.ts',
+      'client/src/game/micropolis/cityViewport.test.ts',
       'client/src/game/micropolis/cityUtilityModel.test.ts',
       'client/src/game/micropolis/utilityNetwork.test.ts',
       'client/src/components/game/GameHub.test.tsx',

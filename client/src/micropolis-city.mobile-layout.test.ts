@@ -12,7 +12,7 @@ describe('Micropolis mobile landscape layout', () => {
   it('preserves touch-friendly map interaction and compact floating utility feedback', () => {
     expect(stylesheet).toMatch(/\.isc-micropolis-city__canvas[^\n]*touch-action: none/);
     expect(landscape).toMatch(/\.isc-micropolis-city__utility-hud \{ top: 2\.6rem; width: min\(13rem, 30vw\)/);
-    expect(landscape).toMatch(/\.isc-micropolis-city__economy-actions button \{ min-height: 30px;/);
+    expect(landscape).toMatch(/\.isc-micropolis-city__economy-actions button \{ min-height: 36px;/);
   });
   it('does not reserve the removed bottom navigation or duplicate a large city title', () => {
     expect(stylesheet).toContain('.game-hub-mobile[data-play-mode="city-simulation"] .isc-game-content { padding-bottom: env(safe-area-inset-bottom, 0px); }');
@@ -26,5 +26,11 @@ describe('Micropolis mobile landscape layout', () => {
     expect(landscape).toMatch(/\.isc-micropolis-city__economy[^\n]*left: auto; right: \.5rem; width: min\(19rem, 44vw\)/);
     expect(landscape).toContain('.isc-micropolis-city__economy-actions { width: 100%; }');
     expect(landscape).toMatch(/\.isc-micropolis-city__utility-hud\.is-expanded[^\n]*overflow-y: auto/);
+  });
+  it('keeps large zoom targets in a small floating group rather than shrinking the map', () => {
+    expect(stylesheet).toMatch(/\.isc-micropolis-city__viewport-controls \{ position: absolute;/);
+    expect(stylesheet).toMatch(/\.isc-micropolis-city__viewport-controls button \{ min-width: 44px; min-height: 44px;/);
+    expect(landscape).toContain('.isc-micropolis-city__viewport-controls { top: 2.9rem; bottom: auto; }');
+    expect(stylesheet).toContain('.isc-micropolis-city__economy-actions button.is-claim');
   });
 });

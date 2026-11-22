@@ -174,9 +174,9 @@ describe('MicropolisCore construction tools', () => {
       { id: 'police', label: '警察局', cost: 500 },
       { id: 'fire', label: '消防局', cost: 500 },
       { id: 'coal', label: '燃煤电厂', cost: 3000 },
-      { id: 'waterPump', label: '供水泵站', cost: 1200 },
-      { id: 'powerLine', label: '电网', cost: 25 },
-      { id: 'waterPipe', label: '水管', cost: 25 },
+      { id: 'waterPump', label: '水源（辅助）', cost: 1200 },
+      { id: 'powerLine', label: '电网', cost: 5 },
+      { id: 'waterPipe', label: '水管（辅助）', cost: 25 },
       { id: 'bulldoze', label: '推土机', cost: 1 },
     ]);
   });
@@ -209,8 +209,11 @@ describe('MicropolisCore construction tools', () => {
     session.applyTool('coal', 55, 49);
     session.applyTool('waterPump', 55, 48);
     session.applyTool('residential', 54, 49);
+    const beforeLegacyWires = session.snapshot().funds;
     session.applyTool('powerLine', 55, 49);
     session.applyTool('powerLine', 55, 48);
+    expect(session.snapshot().funds).toBe(beforeLegacyWires - 50);
+    expect(session.mapData[55 * session.height + 49]).toBe(FALLBACK_TILE.coal);
     session.applyTool('waterPipe', 55, 49);
     session.applyTool('waterPipe', 55, 48);
     expect(session.snapshot().powerCoverage).toBeGreaterThan(0);

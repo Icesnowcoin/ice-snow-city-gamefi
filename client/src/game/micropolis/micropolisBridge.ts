@@ -163,9 +163,8 @@ async function loadCachedMicropolisAssets(): Promise<CachedMicropolisAssets> {
   return { wasm: wasmAsset.bytes, data: dataAsset.bytes, source };
 }
 
-export function loadMicropolisModule(assets?: CachedMicropolisAssets): Promise<EngineModule> {
-  if (!modulePromise) {
-    modulePromise = (initModule as any)({
+export function loadMicropolisModule(assets?: CachedMicropolisAssets, isolated = false): Promise<EngineModule> {
+  const instantiate = () => (initModule as any)({
       ...(assets ? {
         wasmBinary: assets.wasm,
         getPreloadedPackage: (name: string) => name.endsWith('micropolisengine.data') ? assets.data : undefined,
@@ -178,7 +177,12 @@ export function loadMicropolisModule(assets?: CachedMicropolisAssets): Promise<E
       },
       print: () => undefined,
       printErr: (message: string) => console.warn('[MicropolisCore]', message),
-    }).catch((error: unknown) => {
+    }) as Promise<EngineModule>;
+  // The native callback table is not safe to reuse after deleting a city.
+  // Cache verified asset bytes, not the mutable native heap/table, across sessions.
+  if (isolated) return instantiate();
+  if (!modulePromise) {
+    modulePromise = instantiate().catch((error: unknown) => {
       modulePromise = null;
       throw error;
     });
@@ -253,15 +257,15 @@ export const MICROPOLIS_TOOLS: Array<{ id: MicropolisTool; label: string; cost: 
   { id: 'commercial', label: '商业区', cost: 100 }, { id: 'industrial', label: '工业区', cost: 100 },
   { id: 'park', label: '公园', cost: 10 }, { id: 'police', label: '警察局', cost: 500 },
   { id: 'fire', label: '消防局', cost: 500 }, { id: 'coal', label: '燃煤电厂', cost: 3000 },
-  { id: 'waterPump', label: '供水泵站', cost: 1200 },
-  { id: 'powerLine', label: '电网', cost: 25 }, { id: 'waterPipe', label: '水管', cost: 25 },
+  { id: 'waterPump', label: '水源（辅助）', cost: 1200 },
+  { id: 'powerLine', label: '电网', cost: 5 }, { id: 'waterPipe', label: '水管（辅助）', cost: 25 },
   { id: 'bulldoze', label: '推土机', cost: 1 },
 ];
 
 const TOOL_ENUM: Record<MicropolisTool, string> = {
   query: 'TOOL_QUERY', bulldoze: 'TOOL_BULLDOZER', road: 'TOOL_ROAD', rail: 'TOOL_RAILROAD',
   residential: 'TOOL_RESIDENTIAL', commercial: 'TOOL_COMMERCIAL', industrial: 'TOOL_INDUSTRIAL',
-  park: 'TOOL_PARK', police: 'TOOL_POLICESTATION', fire: 'TOOL_FIRESTATION', coal: 'TOOL_COALPOWER', waterPump: 'TOOL_WATER', powerLine: 'TOOL_ROAD', waterPipe: 'TOOL_ROAD',
+  park: 'TOOL_PARK', police: 'TOOL_POLICESTATION', fire: 'TOOL_FIRESTATION', coal: 'TOOL_COALPOWER', waterPump: 'TOOL_WATER', powerLine: 'TOOL_WIRE', waterPipe: 'TOOL_ROAD',
 };
 
 /** Custom values are only used by the emergency JS runtime when the official WASM cannot initialize. */
@@ -381,16 +385,18 @@ export function createFallbackSession(reason = 'WASM 不可用'): MicropolisSess
       const item = MICROPOLIS_TOOLS.find((entry) => entry.id === tool);
       const value = toolValue(tool);
       if (!item || value === undefined) return { ok: false, message: '该工具暂不可用' };
-      if (funds < item.cost) return { ok: false, message: '城市资金不足' };
+      // Preserve the legacy auxiliary fallback cost; the real WASM wire costs $5.
+      const cost = tool === 'powerLine' ? 25 : item.cost;
+      if (funds < cost) return { ok: false, message: '城市资金不足' };
       const infrastructureTool = tool === 'powerLine' || tool === 'waterPipe';
       if (!infrastructureTool && tool !== 'bulldoze' && mapData[index(x, y)] !== FALLBACK_TILE.empty) return { ok: false, message: '这里已有设施，请先推土' };
-      funds -= item.cost;
+      funds -= cost;
       const cell = `${x},${y}`;
       if (tool === 'powerLine') networkState.powerLines.add(cell);
       if (tool === 'waterPipe') networkState.waterPipes.add(cell);
       if (tool === 'bulldoze') { networkState.powerLines.delete(cell); networkState.waterPipes.delete(cell); }
       if (!infrastructureTool) mapData[index(x, y)] = tool === 'bulldoze' ? FALLBACK_TILE.empty : value;
-      return { ok: true, message: `${item.label}已放置，消耗 $${item.cost}` };
+      return { ok: true, message: `${item.label}已放置，消耗 $${cost}` };
     },
     tick() {
       if (disposed) return;
@@ -425,7 +431,7 @@ export async function createMicropolisSession(assets?: CachedMicropolisAssets): 
   let city: EngineCity | undefined;
   let callback: EngineCallback | undefined;
   try {
-    engine = await withMicropolisHardTimeout(loadMicropolisModule(assets), MICROPOLIS_HARD_TIMEOUTS.module, 'load-module');
+    engine = await withMicropolisHardTimeout(loadMicropolisModule(assets, true), MICROPOLIS_HARD_TIMEOUTS.module, 'load-module');
     stage = 'construct';
     city = await withMicropolisHardTimeout(Promise.resolve(new engine.Micropolis()), MICROPOLIS_HARD_TIMEOUTS.city, 'construct');
     stage = 'callback-create';
@@ -458,19 +464,22 @@ export async function createMicropolisSession(assets?: CachedMicropolisAssets): 
           residential: Math.max(0, Math.round(city.resPop ?? 0)), commercial: Math.max(0, Math.round(city.comPop ?? 0)), industrial: Math.max(0, Math.round(city.indPop ?? 0)),
           pollution: Math.max(0, Math.round(city.pollutionAverage ?? 0)), score: Math.round(city.cityScore ?? 0),
           powerCoverage: utility.powerCoverage, waterCoverage: utility.waterCoverage,
-          residentialDemand: utility.residentialDemand, commercialDemand: utility.commercialDemand, industrialDemand: utility.industrialDemand,
+          // Native RCI valves are raw engine values, not auxiliary water/growth rules.
+          residentialDemand: city.resValve ?? 0, commercialDemand: city.comValve ?? 0, industrialDemand: city.indValve ?? 0,
         };
       },
       injectFunds(amount) { const safeAmount = Math.max(0, Math.floor(amount)); if (safeAmount > 0) city.setFunds(Math.max(0, Math.round(city.totalFunds ?? 0)) + safeAmount); return this.snapshot(); },
       spendFunds(amount) { const safeAmount = Math.max(0, Math.floor(amount)); const currentFunds = Math.max(0, Math.round(city.totalFunds ?? 0)); if (safeAmount <= 0 || currentFunds < safeAmount) return false; city.setFunds(currentFunds - safeAmount); return this.snapshot(); },
       applyTool(tool, x, y) {
-        if (tool === 'powerLine' || tool === 'waterPipe') {
+        // Classic Micropolis has no municipal water simulation; pipes stay auxiliary.
+        // Power lines instead go through doTool below, including native costs/flags.
+        if (tool === 'waterPipe') {
           const cost = MICROPOLIS_TOOLS.find((item) => item.id === tool)?.cost ?? 25;
           const current = Math.max(0, Math.round(city.totalFunds ?? 0));
           if (current < cost) return { ok: false, message: '资金不足' };
           city.setFunds(current - cost);
-          (tool === 'powerLine' ? session.networkState.powerLines : session.networkState.waterPipes).add(`${Math.floor(x)},${Math.floor(y)}`);
-          return { ok: true, message: `${tool === 'powerLine' ? '电网' : '水管'}已铺设` };
+          session.networkState.waterPipes.add(`${Math.floor(x)},${Math.floor(y)}`);
+          return { ok: true, message: '水管（辅助）已铺设' };
         }
         const enumValue = engine.EditingTool?.[TOOL_ENUM[tool]];
         if (!enumValue) return { ok: false, message: '建造工具暂不可用' };
@@ -496,7 +505,8 @@ export async function createMicropolisSession(assets?: CachedMicropolisAssets): 
       },
       // Micropolis keeps the callback pointer for the lifetime of the native city.
       // Deleting JSCallback after city.delete() triggers an Embind table abort in
-      // the shipped runtime, so the module owns this callback until page teardown.
+      // the shipped runtime. The isolated module owns it; after unmount neither
+      // the module nor callback is retained in the shared modulePromise cache.
       dispose() { if (released) return; released = true; try { city.delete?.(); } catch { /* embind cleanup */ } },
     };
     return session;

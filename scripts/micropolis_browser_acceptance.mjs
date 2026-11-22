@@ -44,15 +44,32 @@ export async function runGameplayAcceptance(page, cdp, scenario, outputDirectory
   assert.ok(mapAccess.touchableFraction >= .45, 'HUD must not obscure most of the interactive map');
   const first = await safetySnapshot(page);
   assert.equal(first.width * first.height * 2, Buffer.from(first.mapData, 'base64').length);
+  const clockBeforePause = await page.locator('.isc-game-header__time').innerText();
   await page.waitForTimeout(1200);
   const paused = await safetySnapshot(page);
   assert.equal(paused.mapData, first.mapData, 'Paused simulation must not change real map');
   assert.equal(paused.funds, first.funds, 'Paused simulation must not change funds');
+  assert.equal(await page.locator('.isc-game-header__time').innerText(), clockBeforePause, 'Pausing the real city must also pause its day/finance clock');
+
+  const zoomBefore = Number(await canvas.getAttribute('data-viewport-zoom'));
+  await page.getByRole('button', { name: '放大地图', exact: true }).click();
+  assert.ok(Number(await canvas.getAttribute('data-viewport-zoom')) > zoomBefore, 'Zoom must change the actual viewport');
+  const zoomed = await safetySnapshot(page);
+  assert.equal(zoomed.mapData, first.mapData, 'Zoom must not build or alter real map data');
+  assert.equal(zoomed.funds, first.funds, 'Zoom must not spend funds');
+  await page.getByRole('button', { name: '恢复街区视角', exact: true }).click();
+  assert.equal(Number(await canvas.getAttribute('data-viewport-zoom')), zoomBefore);
+  const view = await canvas.evaluate(c => ({ x: Number(c.dataset.viewportX), y: Number(c.dataset.viewportY), zoom: Number(c.dataset.viewportZoom) }));
+  const tilePixels = 16 * view.zoom;
 
   let target;
-  for (let x = 61; x <= 69 && !target; x++) for (let y = 48; y <= 54; y++) {
-    const px = bounds.x + bounds.width / 2 + (x + .5 - 60) * 40;
-    const py = bounds.y + bounds.height / 2 + (y + .5 - 50) * 40;
+  const minX = Math.max(0, Math.floor(view.x - bounds.width / (2 * tilePixels)));
+  const maxX = Math.min(first.width - 1, Math.ceil(view.x + bounds.width / (2 * tilePixels)));
+  const minY = Math.max(0, Math.floor(view.y - bounds.height / (2 * tilePixels)));
+  const maxY = Math.min(first.height - 1, Math.ceil(view.y + bounds.height / (2 * tilePixels)));
+  for (let x = minX; x <= maxX && !target; x++) for (let y = minY; y <= maxY; y++) {
+    const px = bounds.x + bounds.width / 2 + (x + .5 - view.x) * tilePixels;
+    const py = bounds.y + bounds.height / 2 + (y + .5 - view.y) * tilePixels;
     if (px <= bounds.x || px >= bounds.x + bounds.width || py <= bounds.y || py >= bounds.y + bounds.height) continue;
     const accessible = await page.evaluate(({ px, py }) => document.elementFromPoint(px, py)?.matches('.isc-micropolis-city__canvas'), { px, py });
     const tile = tileAt(first, x, y);
@@ -97,5 +114,5 @@ export async function runGameplayAcceptance(page, cdp, scenario, outputDirectory
   const restored = await safetySnapshot(page);
   assert.equal(tileAt(restored, target.x, target.y), road, 'Road must survive actual page reload');
   assert.equal(restored.funds, afterDrag.funds, 'City funds must survive actual page reload');
-  return { realMapSize: `${first.width}x${first.height}`, mapAccess, pausedStable: true, touchBuild: true, touchDrag: true, dragDoesNotBuild: true, pagehideSafetyCopy: true, reloadRestoresRoadAndFunds: true, screenshot };
+  return { realMapSize: `${first.width}x${first.height}`, mapAccess, pausedStable: true, pausedClockStable: true, zoomChangesViewport: true, zoomDoesNotBuildOrSpend: true, touchBuild: true, touchDrag: true, dragDoesNotBuild: true, pagehideSafetyCopy: true, reloadRestoresRoadAndFunds: true, screenshot };
 }

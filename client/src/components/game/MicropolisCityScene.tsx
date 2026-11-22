@@ -8,17 +8,21 @@ import { getCongestionPulse, getTrafficDirection, getTrafficProgress, isCongeste
 import { loadPersistedMicropolisCity, persistSerializedMicropolisCity, saveMicropolisSafetyCopy } from '@/game/micropolis/micropolisPersistence';
 import { getLightSprite } from './lightSpriteCache';
 import { createCityFrameLoop } from '@/game/micropolis/cityFrameLoop';
+import { CITY_TILE_SIZE, DEFAULT_CITY_ZOOM, MIN_CITY_ZOOM, MAX_CITY_ZOOM, clampCityViewport, cityTileAtPoint, type CityViewport } from '@/game/micropolis/cityViewport';
 
-const TILE_SIZE = 16;
+const TILE_SIZE = CITY_TILE_SIZE;
 const TILE_MASK = 0x03ff;
-const DEFAULT_ZOOM = 2.5;
 
-type Viewport = { x: number; y: number; zoom: number };
+type Viewport = CityViewport;
 type Point = { x: number; y: number };
 type MicropolisCitySceneProps = {
   gameTime: number;
   cityFunds: number;
   iscBalance: number;
+  pendingIsc?: number;
+  onCollectIsc?: () => void;
+  paused?: boolean;
+  onPauseChange?: (paused: boolean) => void;
   onInjectIsc: (amount: number) => number | false;
   onFundsSnapshot: (funds: number) => void;
 };
@@ -238,7 +242,7 @@ function sourceLabel(source: MicropolisBrowserPreflight['source'] | 'loading') {
   return '检测中';
 }
 
-export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, onInjectIsc, onFundsSnapshot }: MicropolisCitySceneProps) {
+export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, pendingIsc = 0, onCollectIsc, paused: controlledPaused, onPauseChange, onInjectIsc, onFundsSnapshot }: MicropolisCitySceneProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const lightingCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const trafficCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -256,14 +260,16 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, o
   const [snapshot, setSnapshot] = useState<MicropolisSnapshot | null>(null);
   const [tool, setTool] = useState<MicropolisTool | 'roadUpgrade'>('road');
   const [upgradedRoads, setUpgradedRoads] = useState<Set<string>>(() => new Set());
-  const [viewport, setViewport] = useState<Viewport>({ x: 60, y: 50, zoom: DEFAULT_ZOOM });
+  const [viewport, setViewport] = useState<Viewport>({ x: 60, y: 50, zoom: DEFAULT_CITY_ZOOM });
   const [feedback, setFeedback] = useState('正在加载真实城市模拟核心…');
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loadStage, setLoadStage] = useState('browser-preflight');
   const [copyStatus, setCopyStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [isOnline, setIsOnline] = useState(() => typeof navigator === 'undefined' ? true : navigator.onLine);
   const [assetLoadInfo, setAssetLoadInfo] = useState<{ source: MicropolisBrowserPreflight['source'] | 'loading'; wasmBytes: number | null; dataBytes: number | null }>({ source: 'loading', wasmBytes: null, dataBytes: null });
-  const [paused, setPaused] = useState(false);
+  const [localPaused, setLocalPaused] = useState(false);
+  const paused = controlledPaused ?? localPaused;
+  const togglePause = () => { const next = !paused; pausedRef.current = next; setLocalPaused(next); onPauseChange?.(next); };
   const [injectAmount, setInjectAmount] = useState(1);
   const [showCoverage, setShowCoverage] = useState(false);
   const [saveStatus, setSaveStatus] = useState('自动保存已开启');
@@ -435,19 +441,32 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, o
     return () => { window.removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', onVisibility); };
   }, [repaint]);
 
-  useEffect(() => { const onResize = () => repaint(); window.addEventListener('resize', onResize); return () => window.removeEventListener('resize', onResize); }, [repaint]);
+  const updateViewport = (transform: (current: Viewport) => Viewport) => {
+    pointerRef.current = null;
+    const active = sessionRef.current;
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (active && rect) setViewport(current => clampCityViewport(transform(current), active, rect));
+  };
+  useEffect(() => {
+    const onResize = () => {
+      const active = sessionRef.current;
+      const rect = canvasRef.current?.getBoundingClientRect();
+      if (active && rect) setViewport(current => clampCityViewport(current, active, rect));
+      repaint();
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [repaint]);
 
   const tileAt = (clientX: number, clientY: number) => {
     const canvas = canvasRef.current;
-    if (!canvas) return null;
-    const rect = canvas.getBoundingClientRect();
-    const x = Math.floor(viewport.x + (clientX - rect.left - rect.width / 2) / (TILE_SIZE * viewport.zoom));
-    const y = Math.floor(viewport.y + (clientY - rect.top - rect.height / 2) / (TILE_SIZE * viewport.zoom));
-    if (x < 0 || y < 0 || !sessionRef.current || x >= sessionRef.current.width || y >= sessionRef.current.height) return null;
-    return { x, y };
+    const active = sessionRef.current;
+    if (!canvas || !active) return null;
+    return cityTileAtPoint(viewport, canvas.getBoundingClientRect(), active, clientX, clientY);
   };
 
   const onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!event.isPrimary || !sessionRef.current) { if (!event.isPrimary) pointerRef.current = null; return; }
     event.currentTarget.setPointerCapture(event.pointerId);
     pointerRef.current = { id: event.pointerId, start: { x: event.clientX, y: event.clientY }, last: { x: event.clientX, y: event.clientY }, moved: false };
   };
@@ -457,7 +476,9 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, o
     const dx = event.clientX - gesture.last.x;
     const dy = event.clientY - gesture.last.y;
     if (Math.hypot(event.clientX - gesture.start.x, event.clientY - gesture.start.y) > 8) gesture.moved = true;
-    if (gesture.moved) { setViewport((current) => ({ ...current, x: Math.max(8, Math.min(112, current.x - dx / (TILE_SIZE * current.zoom))), y: Math.max(8, Math.min(92, current.y - dy / (TILE_SIZE * current.zoom))) })); gesture.last = { x: event.clientX, y: event.clientY }; }
+    const active = sessionRef.current;
+    const rect = canvasRef.current?.getBoundingClientRect();
+    if (gesture.moved && active && rect) { setViewport((current) => clampCityViewport({ ...current, x: current.x - dx / (TILE_SIZE * current.zoom), y: current.y - dy / (TILE_SIZE * current.zoom) }, active, rect)); gesture.last = { x: event.clientX, y: event.clientY }; }
   };
   const onPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const gesture = pointerRef.current;
@@ -513,10 +534,11 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, o
   };
 
   return <section className="isc-micropolis-city" aria-label="MicropolisCore 网格城市模拟">
-    <div className="isc-micropolis-city__topbar"><div><span className="isc-micropolis-city__eyebrow">真实网格模拟 · MicropolisCore</span><h1>冰雪城市建设局</h1></div><button type="button" className="isc-micropolis-city__pause" onClick={() => setPaused((value) => !value)}>{paused ? '继续模拟' : '暂停模拟'}</button></div>
+    <div className="isc-micropolis-city__topbar"><div><span className="isc-micropolis-city__eyebrow">真实网格模拟 · MicropolisCore</span><h1>冰雪城市建设局</h1></div><button type="button" disabled={!session} className="isc-micropolis-city__pause" onClick={togglePause}>{paused ? '继续模拟' : '暂停模拟'}</button></div>
     <div className="isc-micropolis-city__stats" aria-live="polite"><span>城市资金 <b>${formatNumber(snapshot?.funds ?? cityFunds)}</b></span><span>人口 <b>{formatNumber(snapshot?.population ?? 0)}</b></span><span>道路 <b>{formatNumber(snapshot?.roads ?? 0)}</b></span><span>年份 <b>{snapshot?.year ?? '—'}</b></span><span>污染 <b>{snapshot?.pollution ?? 0}</b></span></div>
-    <div className="isc-micropolis-city__economy" aria-label="ISC 与城市资金兑换"><div><strong>ISC 经济桥</strong><span>可用 {formatNumber(iscBalance)} ISC · 1 ISC = $1,000 城市资金</span></div><div className="isc-micropolis-city__economy-actions">{[1, 10, 100].map((amount) => <button key={amount} type="button" className={injectAmount === amount ? 'is-active' : ''} onClick={() => setInjectAmount(amount)} disabled={iscBalance < amount}>{amount} ISC</button>)}<button type="button" className="is-inject" onClick={injectCityFunds} disabled={!session || iscBalance < injectAmount}>注入城市</button></div></div>
-    <div className="isc-micropolis-city__map-wrap"><canvas ref={canvasRef} className="isc-micropolis-city__canvas" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => { pointerRef.current = null; }} aria-label="可拖拽的城市网格地图" /><canvas ref={utilityCanvasRef} className="isc-micropolis-city__utility-canvas" aria-hidden="true" /><canvas ref={lightingCanvasRef} className="isc-micropolis-city__lighting-canvas" style={{ opacity: nightOpacity }} aria-hidden="true" /><canvas ref={trafficCanvasRef} data-testid="city-traffic-canvas" className="isc-micropolis-city__lighting-canvas" style={{ opacity: nightOpacity }} aria-hidden="true" /><div className="isc-micropolis-city__day-night" style={{ opacity: nightOpacity }} aria-hidden="true" />{isBlocked && <div className="isc-micropolis-city__blocked" role="alert"><strong>无法启动真实城市模拟</strong><span data-testid="micropolis-wasm-error">阶段：{loadStage} · {loadError}</span><small>真实 WASM 未通过校验，已禁止任何静默回退和假建造。请检查 micropolisengine.wasm、micropolisengine.data 及浏览器资源加载后重试。</small><div className="isc-micropolis-city__diagnostics" aria-label="WASM 排查信息"><span className={isOnline ? 'is-online' : 'is-offline'}><i aria-hidden="true" />网络：{networkLabel}</span><span>缓存版本：{MICROPOLIS_CACHE_VERSION}</span><span className="isc-micropolis-city__cache-name">缓存名：{MICROPOLIS_CACHE_NAME}</span></div><div className="isc-micropolis-city__blocked-actions"><button type="button" onClick={() => window.location.reload()}>重新加载真实 WASM</button><button type="button" className="is-secondary" onClick={() => { void copyTextToClipboard(errorLog).then(() => setCopyStatus('copied')).catch(() => setCopyStatus('failed')); }}>{copyStatus === 'copied' ? '错误日志已复制' : copyStatus === 'failed' ? '复制失败，请手动复制' : '复制错误日志'}</button></div></div>}<div className={`isc-micropolis-city__utility-hud${showCoverage ? ' is-expanded' : ''}`}><button type="button" onClick={() => setShowCoverage((value) => !value)} aria-pressed={showCoverage}>{showCoverage ? '收起覆盖说明' : '查看供电供水覆盖'}</button><div className="isc-micropolis-city__utility-bars"><span className={(snapshot?.powerCoverage ?? 0) >= 80 ? 'is-good' : (snapshot?.powerCoverage ?? 0) >= 40 ? 'is-warning' : 'is-danger'}><i style={{ width: `${snapshot?.powerCoverage ?? 0}%` }} />电力 <b>{snapshot?.powerCoverage ?? 0}%</b></span><span className={(snapshot?.waterCoverage ?? 0) >= 80 ? 'is-good' : (snapshot?.waterCoverage ?? 0) >= 40 ? 'is-warning' : 'is-danger'}><i style={{ width: `${snapshot?.waterCoverage ?? 0}%` }} />供水 <b>{snapshot?.waterCoverage ?? 0}%</b></span></div>{showCoverage && <div className="isc-micropolis-city__utility-legend" aria-label="供电供水覆盖图例"><strong>覆盖图例</strong><span><i className="is-covered" />电力与供水正常</span><span><i className="is-power-only" />仅有电力，缺少供水</span><span><i className="is-uncovered" />电力不足，需要建设电厂或电网</span><small>覆盖层按真实城市图块状态计算；点击按钮可随时关闭颜色叠加。</small></div>}<div className="isc-micropolis-city__demand"><b>区域需求</b><span className={(snapshot?.residentialDemand ?? 0) >= 0 ? 'is-positive' : 'is-negative'}>住宅 {snapshot?.residentialDemand ?? 0}</span><span className={(snapshot?.commercialDemand ?? 0) >= 0 ? 'is-positive' : 'is-negative'}>商业 {snapshot?.commercialDemand ?? 0}</span><span className={(snapshot?.industrialDemand ?? 0) >= 0 ? 'is-positive' : 'is-negative'}>工业 {snapshot?.industrialDemand ?? 0}</span></div></div><span className="isc-micropolis-city__phase" aria-label={`当前时段：${dayPhase}`}>{dayPhase}</span>{isLoading && <div className="isc-micropolis-city__loading" role="status" aria-live="polite"><span className="isc-micropolis-city__loading-mark" aria-hidden="true">✦</span><strong>正在铺开城市街区</strong><span>加载道路、住宅与公共设施…</span><div className="isc-micropolis-city__asset-progress" aria-label="WASM 资源加载信息"><span>来源：<b>{sourceLabel(assetLoadInfo.source)}</b></span><span>WASM：<b>{formatBytes(assetLoadInfo.wasmBytes)}</b></span><span>数据包：<b>{formatBytes(assetLoadInfo.dataBytes)}</b></span><span>合计：<b>{formatBytes((assetLoadInfo.wasmBytes ?? 0) + (assetLoadInfo.dataBytes ?? 0))}</b></span></div><i aria-hidden="true" /></div>}<div className="isc-micropolis-city__hint">单指拖拽移动地图 · 点按网格建设</div></div>
+    <div className="isc-micropolis-city__economy" aria-label="ISC 与城市资金兑换"><div><strong>ISC 经济桥</strong><span>可用 {formatNumber(iscBalance)} ISC · 1 ISC = $1,000 城市资金</span></div><div className="isc-micropolis-city__economy-actions"><button type="button" className="is-claim" disabled={!session || pendingIsc <= 0 || !onCollectIsc} onClick={onCollectIsc} aria-label={`领取 ${pendingIsc} ISC`}>领取 {formatNumber(pendingIsc)} ISC</button>{[1, 10, 100].map((amount) => <button key={amount} type="button" className={injectAmount === amount ? 'is-active' : ''} onClick={() => setInjectAmount(amount)} disabled={iscBalance < amount}>{amount} ISC</button>)}<button type="button" className="is-inject" onClick={injectCityFunds} disabled={!session || iscBalance < injectAmount}>注入城市</button></div></div>
+    <div className="isc-micropolis-city__viewport-controls" role="group" aria-label="地图视角"><button type="button" aria-label="缩小地图" disabled={!session || viewport.zoom <= MIN_CITY_ZOOM} onClick={() => updateViewport(v => ({ ...v, zoom: v.zoom - .25 }))}>−</button><button type="button" aria-label="恢复街区视角" disabled={!session} onClick={() => updateViewport(() => ({ x: session!.width / 2, y: session!.height / 2, zoom: DEFAULT_CITY_ZOOM }))}>{viewport.zoom.toFixed(2)}×</button><button type="button" aria-label="放大地图" disabled={!session || viewport.zoom >= MAX_CITY_ZOOM} onClick={() => updateViewport(v => ({ ...v, zoom: v.zoom + .25 }))}>＋</button></div>
+    <div className="isc-micropolis-city__map-wrap"><canvas ref={canvasRef} className="isc-micropolis-city__canvas" data-viewport-x={viewport.x} data-viewport-y={viewport.y} data-viewport-zoom={viewport.zoom} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => { pointerRef.current = null; }} onLostPointerCapture={() => { pointerRef.current = null; }} aria-label="可拖拽的城市网格地图" /><canvas ref={utilityCanvasRef} className="isc-micropolis-city__utility-canvas" aria-hidden="true" /><canvas ref={lightingCanvasRef} className="isc-micropolis-city__lighting-canvas" style={{ opacity: nightOpacity }} aria-hidden="true" /><canvas ref={trafficCanvasRef} data-testid="city-traffic-canvas" className="isc-micropolis-city__lighting-canvas" style={{ opacity: nightOpacity }} aria-hidden="true" /><div className="isc-micropolis-city__day-night" style={{ opacity: nightOpacity }} aria-hidden="true" />{isBlocked && <div className="isc-micropolis-city__blocked" role="alert"><strong>无法启动真实城市模拟</strong><span data-testid="micropolis-wasm-error">阶段：{loadStage} · {loadError}</span><small>真实 WASM 未通过校验，已禁止任何静默回退和假建造。请检查 micropolisengine.wasm、micropolisengine.data 及浏览器资源加载后重试。</small><div className="isc-micropolis-city__diagnostics" aria-label="WASM 排查信息"><span className={isOnline ? 'is-online' : 'is-offline'}><i aria-hidden="true" />网络：{networkLabel}</span><span>缓存版本：{MICROPOLIS_CACHE_VERSION}</span><span className="isc-micropolis-city__cache-name">缓存名：{MICROPOLIS_CACHE_NAME}</span></div><div className="isc-micropolis-city__blocked-actions"><button type="button" onClick={() => window.location.reload()}>重新加载真实 WASM</button><button type="button" className="is-secondary" onClick={() => { void copyTextToClipboard(errorLog).then(() => setCopyStatus('copied')).catch(() => setCopyStatus('failed')); }}>{copyStatus === 'copied' ? '错误日志已复制' : copyStatus === 'failed' ? '复制失败，请手动复制' : '复制错误日志'}</button></div></div>}<div className={`isc-micropolis-city__utility-hud${showCoverage ? ' is-expanded' : ''}`}><button type="button" onClick={() => setShowCoverage((value) => !value)} aria-pressed={showCoverage}>{showCoverage ? '收起覆盖说明' : '查看供电供水覆盖'}</button><div className="isc-micropolis-city__utility-bars"><span className={(snapshot?.powerCoverage ?? 0) >= 80 ? 'is-good' : (snapshot?.powerCoverage ?? 0) >= 40 ? 'is-warning' : 'is-danger'}><i style={{ width: `${snapshot?.powerCoverage ?? 0}%` }} />电力 <b>{snapshot?.powerCoverage ?? 0}%</b></span><span className={(snapshot?.waterCoverage ?? 0) >= 80 ? 'is-good' : (snapshot?.waterCoverage ?? 0) >= 40 ? 'is-warning' : 'is-danger'}><i style={{ width: `${snapshot?.waterCoverage ?? 0}%` }} />供水 <b>{snapshot?.waterCoverage ?? 0}%</b></span></div>{showCoverage && <div className="isc-micropolis-city__utility-legend" aria-label="供电供水覆盖图例"><strong>覆盖图例</strong><span><i className="is-covered" />电力与供水正常</span><span><i className="is-power-only" />仅有电力，缺少供水</span><span><i className="is-uncovered" />电力不足，需要建设电厂或电网</span><small>电力读取真实引擎通电状态。供水是辅助覆盖指标，原版引擎没有市政水网，目前不会因缺水停产。</small></div>}<div className="isc-micropolis-city__demand"><b>原生需求</b><span className={(snapshot?.residentialDemand ?? 0) >= 0 ? 'is-positive' : 'is-negative'}>住宅 {snapshot?.residentialDemand ?? 0}</span><span className={(snapshot?.commercialDemand ?? 0) >= 0 ? 'is-positive' : 'is-negative'}>商业 {snapshot?.commercialDemand ?? 0}</span><span className={(snapshot?.industrialDemand ?? 0) >= 0 ? 'is-positive' : 'is-negative'}>工业 {snapshot?.industrialDemand ?? 0}</span></div></div><span className="isc-micropolis-city__phase" aria-label={`当前时段：${dayPhase}`}>{dayPhase}</span>{isLoading && <div className="isc-micropolis-city__loading" role="status" aria-live="polite"><span className="isc-micropolis-city__loading-mark" aria-hidden="true">✦</span><strong>正在铺开城市街区</strong><span>加载道路、住宅与公共设施…</span><div className="isc-micropolis-city__asset-progress" aria-label="WASM 资源加载信息"><span>来源：<b>{sourceLabel(assetLoadInfo.source)}</b></span><span>WASM：<b>{formatBytes(assetLoadInfo.wasmBytes)}</b></span><span>数据包：<b>{formatBytes(assetLoadInfo.dataBytes)}</b></span><span>合计：<b>{formatBytes((assetLoadInfo.wasmBytes ?? 0) + (assetLoadInfo.dataBytes ?? 0))}</b></span></div><i aria-hidden="true" /></div>}<div className="isc-micropolis-city__hint">单指拖拽移动地图 · 点按建设 · 右侧按钮缩放</div></div>
     <div className="isc-micropolis-city__toolbar" role="toolbar" aria-label="城市建设工具">{MICROPOLIS_TOOLS.map((item) => <button key={item.id} type="button" disabled={!session} className={tool === item.id ? 'is-active' : ''} onClick={() => setTool(item.id)} aria-pressed={tool === item.id}><strong>{item.label}</strong><small>${item.cost}</small></button>)}<button type="button" disabled={!session} className={tool === 'roadUpgrade' ? 'is-active isc-micropolis-city__road-upgrade' : 'isc-micropolis-city__road-upgrade'} onClick={() => setTool('roadUpgrade')} aria-pressed={tool === 'roadUpgrade'}><strong>道路升级</strong><small>${ROAD_UPGRADE_COST}</small></button></div>
     <div className="isc-micropolis-city__feedback" role="status">{feedback}<span className="isc-micropolis-city__save-status">{saveStatus}</span></div>
   </section>;

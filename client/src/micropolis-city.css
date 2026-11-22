@@ -59,8 +59,15 @@
 .isc-micropolis-city__economy-actions button { min-height: 32px; padding: .2rem .42rem; border: 1px solid rgb(203 233 229 / 28%); border-radius: .38rem; color: #d9eeee; background: rgb(24 62 69 / 72%); font-size: .58rem; font-weight: 750; touch-action: manipulation; }
 .isc-micropolis-city__economy-actions button.is-active { border-color: #f4dda0; color: #1e3040; background: #f4dda0; }
 .isc-micropolis-city__economy-actions button.is-inject { border-color: #b9e9d8; color: #0e3038; background: #b9e9d8; }
+.isc-micropolis-city__economy-actions button.is-claim { border-color: #f4dda0; color: #192d39; background: #f4dda0; }
 .isc-micropolis-city__economy-actions button:disabled { cursor: not-allowed; opacity: .35; }
 .isc-micropolis-city__economy-actions button:active:not(:disabled) { transform: scale(.96); }
+
+.isc-micropolis-city__viewport-controls { position: absolute; right: .5rem; bottom: 5.3rem; z-index: 8; display: flex; gap: .2rem; padding: .2rem; border: 1px solid rgb(202 236 235 / 34%); border-radius: .55rem; background: rgb(7 27 40 / 76%); backdrop-filter: blur(10px); }
+.isc-micropolis-city__viewport-controls button { min-width: 44px; min-height: 44px; border: 0; border-radius: .35rem; color: #e4f9f4; background: rgb(32 82 87 / 78%); font-size: .85rem; font-weight: 750; touch-action: manipulation; }
+.isc-micropolis-city__viewport-controls button:nth-child(2) { font-size: .65rem; }
+.isc-micropolis-city__viewport-controls button:disabled { opacity: .4; }
+.isc-micropolis-city__viewport-controls button:active:not(:disabled) { transform: scale(.97); }
 
 .isc-micropolis-city__map-wrap {
   position: relative;
@@ -186,7 +193,8 @@
   .isc-micropolis-city__toolbar { position: absolute; inset: auto 0 1.45rem; }
   .isc-micropolis-city__feedback { position: absolute; inset: auto 0 0; }
   .isc-micropolis-city__hint { display: none; }
-  .isc-micropolis-city__economy-actions button { min-height: 30px; }
+  .isc-micropolis-city__economy-actions button { min-height: 36px; }
+  .isc-micropolis-city__viewport-controls { top: 2.9rem; bottom: auto; }
   /* Keep duplicate titles and full-width resource bands off the playable map. */
   .isc-micropolis-city__topbar { position: absolute; inset: .35rem .5rem auto auto; width: auto; padding: 0; border: 0; background: transparent; backdrop-filter: none; }
   .isc-micropolis-city__topbar > div { display: none; }

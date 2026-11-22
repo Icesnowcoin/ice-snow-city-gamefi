@@ -73,9 +73,9 @@ function mockSession() {
   } satisfies MicropolisSession;
 }
 
-function mountScene() {
+function mountScene(props: Partial<import('react').ComponentProps<typeof MicropolisCityScene>> = {}) {
   const onFundsSnapshot = vi.fn();
-  const view = render(<MicropolisCityScene gameTime={0} cityFunds={100000} iscBalance={1} onInjectIsc={() => 1000} onFundsSnapshot={onFundsSnapshot} />);
+  const view = render(<MicropolisCityScene gameTime={0} cityFunds={100000} iscBalance={1} onInjectIsc={() => 1000} onFundsSnapshot={onFundsSnapshot} {...props} />);
   const options = vi.mocked(createCityFrameLoop).mock.calls[0][0];
   return { ...view, onFundsSnapshot, options };
 }
@@ -228,5 +228,101 @@ describe('MicropolisCityScene lifecycle', () => {
     expect(created.snapshot).not.toHaveBeenCalled();
     expect(onFundsSnapshot).not.toHaveBeenCalled();
     expect(lifecycle.stateUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe('MicropolisCityScene playable controls', () => {
+  let created: ReturnType<typeof mockSession>;
+  const bounds = { x: 0, y: 0, left: 0, top: 0, right: 844, bottom: 300, width: 844, height: 300, toJSON: () => ({}) };
+  beforeEach(() => {
+    created = mockSession();
+    vi.mocked(createMicropolisBrowserSession).mockResolvedValue(created);
+    vi.spyOn(HTMLCanvasElement.prototype, 'getBoundingClientRect').mockReturnValue(bounds);
+  });
+
+  function pointer(canvas: HTMLElement, type: string, x: number, y: number, id = 1, primary = true) {
+    const event = new MouseEvent(type, { bubbles: true, clientX: x, clientY: y });
+    Object.defineProperties(event, { pointerId: { value: id }, isPrimary: { value: primary } });
+    fireEvent(canvas, event);
+  }
+
+  it('exposes the existing pending ISC claim callback only when a real session is ready', async () => {
+    const pending = deferred<MicropolisSession>();
+    vi.mocked(createMicropolisBrowserSession).mockReturnValue(pending.promise);
+    const claim = vi.fn();
+    mountScene({ pendingIsc: 3, onCollectIsc: claim });
+    expect(screen.getByRole('button', { name: '领取 3 ISC' })).toBeDisabled();
+    await settle(() => pending.resolve(created));
+    fireEvent.click(screen.getByRole('button', { name: '领取 3 ISC' }));
+    expect(claim).toHaveBeenCalledTimes(1);
+    expect(created.injectFunds).not.toHaveBeenCalled();
+    expect(created.applyTool).not.toHaveBeenCalled();
+  });
+
+  it('disables claims when there is no pending income', async () => {
+    const claim = vi.fn();
+    mountScene({ pendingIsc: 0, onCollectIsc: claim });
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: '领取 0 ISC' }));
+    expect(claim).not.toHaveBeenCalled();
+  });
+
+  it('uses controlled pause state for the same simulation loop and reports the next state to GameHub', async () => {
+    const pause = vi.fn();
+    const { options } = mountScene({ paused: true, onPauseChange: pause });
+    await settle();
+    expect(options.isPaused()).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: '继续模拟' }));
+    expect(pause).toHaveBeenCalledWith(false);
+  });
+
+  it('zooms the live viewport without building or spending and can restore the wider street view', async () => {
+    mountScene();
+    await settle();
+    const canvas = screen.getByLabelText('可拖拽的城市网格地图');
+    expect(canvas).toHaveAttribute('data-viewport-zoom', '1.25');
+    fireEvent.click(screen.getByRole('button', { name: '放大地图' }));
+    expect(canvas).toHaveAttribute('data-viewport-zoom', '1.5');
+    fireEvent.click(screen.getByRole('button', { name: '恢复街区视角' }));
+    expect(canvas).toHaveAttribute('data-viewport-zoom', '1.25');
+    expect(created.applyTool).not.toHaveBeenCalled();
+    expect(created.spendFunds).not.toHaveBeenCalled();
+  });
+
+  it('builds the real tile under a tap at the changed zoom level', async () => {
+    mountScene();
+    await settle();
+    const canvas = screen.getByLabelText('可拖拽的城市网格地图');
+    Object.defineProperty(canvas, 'setPointerCapture', { configurable: true, value: vi.fn() });
+    fireEvent.click(screen.getByRole('button', { name: '放大地图' }));
+    const x = bounds.width / 2 + 1.5 * 16 * 1.5;
+    const y = bounds.height / 2 + .5 * 16 * 1.5;
+    pointer(canvas, 'pointerdown', x, y);
+    pointer(canvas, 'pointerup', x, y);
+    expect(created.applyTool).toHaveBeenCalledExactlyOnceWith('road', 61, 50);
+  });
+
+  it('does not build after a drag, interrupted pointer capture, or a second finger', async () => {
+    mountScene();
+    await settle();
+    const canvas = screen.getByLabelText('可拖拽的城市网格地图');
+    Object.defineProperty(canvas, 'setPointerCapture', { configurable: true, value: vi.fn() });
+    pointer(canvas, 'pointerdown', 600, 180);
+    pointer(canvas, 'pointermove', 650, 180);
+    pointer(canvas, 'pointerup', 650, 180);
+    pointer(canvas, 'pointerdown', 600, 180);
+    fireEvent(canvas, new Event('lostpointercapture', { bubbles: true }));
+    pointer(canvas, 'pointerup', 600, 180);
+    pointer(canvas, 'pointerdown', 600, 180);
+    pointer(canvas, 'pointerdown', 630, 180, 2, false);
+    pointer(canvas, 'pointerup', 600, 180);
+    expect(created.applyTool).not.toHaveBeenCalled();
+  });
+
+  it('states the water limitation rather than claiming auxiliary pipes control native production', async () => {
+    mountScene();
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: '查看供电供水覆盖' }));
+    expect(screen.getByLabelText('供电供水覆盖图例')).toHaveTextContent('目前不会因缺水停产');
   });
 });

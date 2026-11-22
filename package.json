@@ -13,6 +13,7 @@
     "test:micropolis-wasm": "node scripts/check_micropolis_wasm.mjs",
     "test:micropolis-regression": "node scripts/test_micropolis_regression.mjs",
     "test:micropolis-performance": "pnpm build && ISC_PERF_ACCEPTANCE=1 node scripts/measure_micropolis_performance.mjs",
+    "test:micropolis-playable": "pnpm build && node scripts/check_micropolis_playable_loop.mjs",
     "test:browserstack": "node scripts/browserstack/isc-mobile-web-smoke.mjs",
     "generate:micropolis-manifest": "node scripts/generate_micropolis_manifest.mjs",
     "test:coverage:closure": "node scripts/runClosureCoverage.mjs",
