@@ -1,0 +1,7 @@
+<slide id="closing">
+  <background type="image" src="/home/ubuntu/manus-slides/deck-mwxh2zxb-f58fc2b6/assets/generated/closing-street-37a3da925486.webp" fit="cover"/>
+  <shape id="closing-rule" type="line" x="560" y="96" width="160" height="0" stroke="primary" stroke-width="1"/>
+  <text id="closing-title" x="140" y="114" width="1000" height="64" font="heading" size="40" color="body-text" align="center" anchor="middle" wrap="false">改变地图 · 看见开张 · 拿到委托款 · 花回建设</text>
+  <text id="closing-line" x="140" y="188" width="1000" height="40" font="body" size="22" color="body-text" align="center" anchor="middle">四件事连成闭环，首关才算完成；建筑数、测试数、统计数都不能替代。</text>
+  <text id="closing-status" x="140" y="240" width="1000" height="30" font="caption" size="17" color="primary" align="center" anchor="middle">当前状态：关卡设计稿，尚未实装与验收 · 设计与技能已备份至 GitHub 独立分支</text>
+</slide>

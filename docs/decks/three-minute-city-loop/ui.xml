@@ -1,0 +1,24 @@
+<slide id="ui">
+  <background color="background"/>
+  <image id="ui-image" x="748" y="65" width="472" height="590" src="/home/ubuntu/manus-slides/deck-mwxh2zxb-f58fc2b6/assets/generated/ui-street-cee6475cab79.webp" fit="cover"/>
+  <text id="ui-title" x="60" y="56" width="640" height="56" font="heading" size="36" color="body-text" anchor="middle" wrap="false">界面只为五步服务，其余不做</text>
+  <shape id="ui-rule" type="line" x="60" y="124" width="640" height="0" stroke="primary" stroke-width="1"/>
+
+  <text id="ui-keep" x="60" y="146" width="640" height="210" font="body" size="20" color="body-text" line-height="1.45">
+    <p font="heading" size="24" space-after="8">保留在屏幕上的</p>
+    <ul>
+      <li>顶部：只显示当前目标与资金</li>
+      <li>底部：只显示当前步骤需要的工具</li>
+      <li>施工位置轻描边，确认前预览，取消不扣款</li>
+      <li>3×3 建筑 ≥72 CSS px，按钮 ≥44 CSS px（布局目标，待实测）</li>
+      <li>现代现实冰雪街景：积雪屋顶、正常店面、暖窗灯</li>
+    </ul>
+  </text>
+
+  <text id="ui-exclude-label" x="60" y="378" width="640" height="36" font="heading" size="24" color="body-text">本关明确不做</text>
+  <shape id="ui-exclude-card" type="rect" x="60" y="422" width="640" height="130" fill="surface"/>
+  <icon id="ui-exclude-icon" name="ban" x="84" y="446" width="28" height="28" color="primary"/>
+  <text id="ui-exclude-text" x="128" y="436" width="552" height="102" font="body" size="20" color="body-text" anchor="middle" line-height="1.45">多人交易、银行 / APY、婚姻、聊天、公会、NPC、采集、障碍物、复杂升级树、NFT、链上转账</text>
+  <text id="ui-exclude-note" x="60" y="568" width="640" height="60" font="caption" size="16" color="secondary-text" line-height="1.45">这些属于后续产品范围，并未取消；首关使用明确标注的系统委托，不冒充真人交易，也不依赖在线玩家。</text>
+  <text id="ui-page" x="1140" y="676" width="80" height="24" font="caption" size="14" color="secondary-text" align="right">07</text>
+</slide>

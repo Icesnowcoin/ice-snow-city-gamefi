@@ -1,0 +1,58 @@
+<slide id="loop">
+  <background color="background"/>
+  <text id="loop-title" x="60" y="56" width="1160" height="56" font="heading" size="38" color="body-text" anchor="middle" wrap="false">一句话闭环：五步完成首关</text>
+  <shape id="loop-rule" type="line" x="60" y="124" width="1160" height="0" stroke="primary" stroke-width="1"/>
+
+  <shape id="step1-card" type="rect" x="60" y="164" width="216" height="300" fill="#FFFFFF" stroke="divider" stroke-width="1"/>
+  <shape id="step1-bar" type="rect" x="60" y="164" width="216" height="6" fill="primary"/>
+  <text id="step1-num" x="80" y="186" width="80" height="40" font="data" size="30" color="primary">01</text>
+  <icon id="step1-icon" name="plug-zap" x="220" y="190" width="36" height="36" color="primary"/>
+  <text id="step1-body" x="80" y="244" width="180" height="200" font="body" size="20" color="body-text" line-height="1.4">
+    <p font="heading" size="24" space-after="8">修基础设施</p>
+    <p>补两格电线、修通道路；地图真实变化，实际扣费</p>
+  </text>
+
+  <shape id="step2-card" type="rect" x="296" y="164" width="216" height="300" fill="#FFFFFF" stroke="divider" stroke-width="1"/>
+  <shape id="step2-bar" type="rect" x="296" y="164" width="216" height="6" fill="primary"/>
+  <text id="step2-num" x="316" y="186" width="80" height="40" font="data" size="30" color="primary">02</text>
+  <icon id="step2-icon" name="store" x="456" y="190" width="36" height="36" color="primary"/>
+  <text id="step2-body" x="316" y="244" width="180" height="200" font="body" size="20" color="body-text" line-height="1.4">
+    <p font="heading" size="24" space-after="8">激活经营点</p>
+    <p>重新检查通电、道路和建筑完整，满足才开张</p>
+  </text>
+
+  <shape id="step3-card" type="rect" x="532" y="164" width="216" height="300" fill="#FFFFFF" stroke="divider" stroke-width="1"/>
+  <shape id="step3-bar" type="rect" x="532" y="164" width="216" height="6" fill="accent"/>
+  <text id="step3-num" x="552" y="186" width="80" height="40" font="data" size="30" color="accent-text">03</text>
+  <icon id="step3-icon" name="banknote" x="692" y="190" width="36" height="36" color="accent"/>
+  <text id="step3-body" x="552" y="244" width="180" height="200" font="body" size="20" color="body-text" line-height="1.4">
+    <p font="heading" size="24" space-after="8">获得收益</p>
+    <p>领取一次开业委托款 <strong color="accent-text">$500</strong>，只能领一次</p>
+  </text>
+
+  <shape id="step4-card" type="rect" x="768" y="164" width="216" height="300" fill="#FFFFFF" stroke="divider" stroke-width="1"/>
+  <shape id="step4-bar" type="rect" x="768" y="164" width="216" height="6" fill="primary"/>
+  <text id="step4-num" x="788" y="186" width="80" height="40" font="data" size="30" color="primary">04</text>
+  <icon id="step4-icon" name="house" x="928" y="190" width="36" height="36" color="primary"/>
+  <text id="step4-body" x="788" y="244" width="180" height="200" font="body" size="20" color="body-text" line-height="1.4">
+    <p font="heading" size="24" space-after="8">再投资</p>
+    <p>用委托款规划 3×3 住宅区，地图再次变化</p>
+  </text>
+
+  <shape id="step5-card" type="rect" x="1004" y="164" width="216" height="300" fill="#FFFFFF" stroke="divider" stroke-width="1"/>
+  <shape id="step5-bar" type="rect" x="1004" y="164" width="216" height="6" fill="primary"/>
+  <text id="step5-num" x="1024" y="186" width="80" height="40" font="data" size="30" color="primary">05</text>
+  <icon id="step5-icon" name="save" x="1164" y="190" width="36" height="36" color="primary"/>
+  <text id="step5-body" x="1024" y="244" width="180" height="200" font="body" size="20" color="body-text" line-height="1.4">
+    <p font="heading" size="24" space-after="8">保存继续</p>
+    <p>任务、资金、地图一致保存，留在同一座城</p>
+  </text>
+
+  <shape id="principle-band" type="rect" x="60" y="496" width="1160" height="140" fill="surface"/>
+  <shape id="principle-mark" type="rect" x="60" y="496" width="6" height="140" fill="primary"/>
+  <text id="principle-text" x="96" y="510" width="1100" height="112" font="body" size="22" color="body-text" anchor="middle" line-height="1.45">
+    <p><strong>完成标准是玩家行为与可见反馈</strong>：玩家亲手改变地图、看到店铺开张、拿到一次明确收益，再把钱花回建设。</p>
+    <p color="secondary-text" size="20">建筑数量、代码行数、测试数量或报告长度都不能替代这个闭环。</p>
+  </text>
+  <text id="loop-page" x="1140" y="676" width="80" height="24" font="caption" size="14" color="secondary-text" align="right">02</text>
+</slide>

@@ -1,0 +1,7 @@
+<slide id="cover">
+  <background type="image" src="/home/ubuntu/manus-slides/deck-mwxh2zxb-f58fc2b6/assets/generated/cover-street-f905256993b6.webp" fit="cover"/>
+  <shape id="cover-rule" type="line" x="560" y="92" width="160" height="0" stroke="primary" stroke-width="1"/>
+  <text id="cover-title" x="140" y="108" width="1000" height="96" font="display" size="62" color="body-text" align="center" anchor="middle" wrap="false">三分钟城市经营闭环关卡设计</text>
+  <text id="cover-subtitle" x="140" y="212" width="1000" height="40" font="body" size="24" color="body-text" align="center" anchor="middle">Ice Snow City 首关《第一家店开张》：修电、修路、领款、扩建、继续经营</text>
+  <text id="cover-meta" x="140" y="262" width="1000" height="30" font="caption" size="17" color="primary" align="center" anchor="middle">关卡设计稿 · 尚未实装 · 2026 年 11 月</text>
+</slide>

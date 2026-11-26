@@ -1,0 +1,47 @@
+<slide id="accept">
+  <background color="background"/>
+  <text id="accept-title" x="60" y="56" width="1160" height="56" font="heading" size="38" color="body-text" anchor="middle" wrap="false">最小实现与验收标准</text>
+  <shape id="accept-rule" type="line" x="60" y="124" width="1160" height="0" stroke="primary" stroke-width="1"/>
+
+  <shape id="sm1" type="rect" x="60" y="146" width="192" height="56" fill="primary"/>
+  <text id="sm1-t" x="60" y="146" width="192" height="56" font="body" size="20" color="background" align="center" anchor="middle">修电</text>
+  <shape id="sm-a1" type="line" x="258" y="174" width="38" height="0" stroke="primary" stroke-width="2" arrow-end="arrow"/>
+  <shape id="sm2" type="rect" x="302" y="146" width="192" height="56" fill="primary"/>
+  <text id="sm2-t" x="302" y="146" width="192" height="56" font="body" size="20" color="background" align="center" anchor="middle">修路</text>
+  <shape id="sm-a2" type="line" x="500" y="174" width="38" height="0" stroke="primary" stroke-width="2" arrow-end="arrow"/>
+  <shape id="sm3" type="rect" x="544" y="146" width="192" height="56" fill="accent"/>
+  <text id="sm3-t" x="544" y="146" width="192" height="56" font="body" size="20" color="body-text" align="center" anchor="middle">准备 / 领取</text>
+  <shape id="sm-a3" type="line" x="742" y="174" width="38" height="0" stroke="primary" stroke-width="2" arrow-end="arrow"/>
+  <shape id="sm4" type="rect" x="786" y="146" width="192" height="56" fill="primary"/>
+  <text id="sm4-t" x="786" y="146" width="192" height="56" font="body" size="20" color="background" align="center" anchor="middle">扩建</text>
+  <shape id="sm-a4" type="line" x="984" y="174" width="38" height="0" stroke="primary" stroke-width="2" arrow-end="arrow"/>
+  <shape id="sm5" type="rect" x="1028" y="146" width="192" height="56" fill="primary"/>
+  <text id="sm5-t" x="1028" y="146" width="192" height="56" font="body" size="20" color="background" align="center" anchor="middle">完成</text>
+  <text id="sm-note" x="60" y="212" width="1160" height="28" font="caption" size="16" color="secondary-text">条件被破坏时重新检查，不用陈旧布尔值推进；首关暂不开放推土机等无关建设。</text>
+
+  <text id="inc-label" x="60" y="262" width="360" height="34" font="heading" size="24" color="body-text">三个最小增量</text>
+  <icon id="inc1-icon" name="map" x="60" y="318" width="28" height="28" color="primary"/>
+  <text id="inc1" x="100" y="312" width="320" height="64" font="body" size="20" color="body-text" line-height="1.4">独立原生关卡模板</text>
+  <icon id="inc2-icon" name="list-checks" x="60" y="398" width="28" height="28" color="primary"/>
+  <text id="inc2" x="100" y="392" width="320" height="64" font="body" size="20" color="body-text" line-height="1.4">五步任务状态机</text>
+  <icon id="inc3-icon" name="save" x="60" y="478" width="28" height="28" color="primary"/>
+  <text id="inc3" x="100" y="472" width="320" height="64" font="body" size="20" color="body-text" line-height="1.4">地图内反馈与一致保存</text>
+  <text id="inc-note" x="60" y="552" width="360" height="84" font="caption" size="16" color="secondary-text" line-height="1.45">复用现有真实建造、视角、占地确认和电力，不新建另一套假模拟引擎。</text>
+
+  <shape id="acc-divider" type="line" x="440" y="262" width="0" height="374" stroke="divider" stroke-width="1"/>
+  <text id="acc-label" x="464" y="262" width="756" height="34" font="heading" size="24" color="body-text">验收只认实际结果</text>
+
+  <shape id="acc1-card" type="rect" x="464" y="308" width="368" height="100" fill="#FFFFFF" stroke="divider" stroke-width="1"/>
+  <text id="acc1" x="484" y="316" width="332" height="84" font="body" size="20" color="body-text" anchor="middle" line-height="1.35">无需报表或寻找入口即可开始，三分钟内可完成</text>
+  <shape id="acc2-card" type="rect" x="852" y="308" width="368" height="100" fill="#FFFFFF" stroke="divider" stroke-width="1"/>
+  <text id="acc2" x="872" y="316" width="332" height="84" font="body" size="20" color="body-text" anchor="middle" line-height="1.35">两条道路都能通关，资金账 <strong color="accent-text">$870 / $840</strong></text>
+  <shape id="acc3-card" type="rect" x="464" y="422" width="368" height="100" fill="#FFFFFF" stroke="divider" stroke-width="1"/>
+  <text id="acc3" x="484" y="430" width="332" height="84" font="body" size="20" color="body-text" anchor="middle" line-height="1.35">不修电、不连路，商铺不能完成委托</text>
+  <shape id="acc4-card" type="rect" x="852" y="422" width="368" height="100" fill="#FFFFFF" stroke="divider" stroke-width="1"/>
+  <text id="acc4" x="872" y="430" width="332" height="84" font="body" size="20" color="body-text" anchor="middle" line-height="1.35">取消不扣款；建设真实改变地图；新住宅不冒充入住</text>
+  <shape id="acc5-card" type="rect" x="464" y="536" width="368" height="100" fill="#FFFFFF" stroke="divider" stroke-width="1"/>
+  <text id="acc5" x="484" y="544" width="332" height="84" font="body" size="20" color="body-text" anchor="middle" line-height="1.35">刷新后城市与任务一致恢复，委托款无法重复领取</text>
+  <shape id="acc6-card" type="rect" x="852" y="536" width="368" height="100" fill="#FFFFFF" stroke="divider" stroke-width="1"/>
+  <text id="acc6" x="872" y="544" width="332" height="84" font="body" size="20" color="body-text" anchor="middle" line-height="1.35">结算后留在同一座城继续扩建，不返回仪表盘</text>
+  <text id="accept-page" x="1140" y="676" width="80" height="24" font="caption" size="14" color="secondary-text" align="right">08</text>
+</slide>

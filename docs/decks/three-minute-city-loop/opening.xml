@@ -1,0 +1,39 @@
+<slide id="opening">
+  <background color="background"/>
+  <image id="opening-image" x="0" y="0" width="480" height="720" src="/home/ubuntu/manus-slides/deck-mwxh2zxb-f58fc2b6/assets/generated/opening-corner-a848ff68c3db.webp" fit="cover"/>
+  <text id="opening-title" x="540" y="56" width="680" height="56" font="heading" size="36" color="body-text" anchor="middle" wrap="false">开局：已有一条街，只有两处故障</text>
+  <shape id="opening-rule" type="line" x="540" y="124" width="680" height="0" stroke="primary" stroke-width="1"/>
+
+  <text id="opening-screen" x="540" y="146" width="680" height="150" font="body" size="20" color="body-text" line-height="1.4">
+    <p font="heading" size="24" space-after="6">一屏可见，约 14×10 原生格</p>
+    <ul>
+      <li>两处已入住住宅、一家真实已发展商铺</li>
+      <li>既有电厂、道路与电网；施工位置与扩建空地同屏</li>
+      <li>无需缩放、拖拽或寻找入口即可开始</li>
+    </ul>
+  </text>
+
+  <shape id="fault1-card" type="rect" x="540" y="312" width="330" height="120" fill="#FFFFFF" stroke="divider" stroke-width="1"/>
+  <icon id="fault1-icon" name="zap-off" x="560" y="332" width="32" height="32" color="primary"/>
+  <text id="fault1-text" x="604" y="328" width="250" height="92" font="body" size="20" color="body-text" line-height="1.35">
+    <p><strong>故障 1 · 供电</strong></p>
+    <p>商铺供电线路缺两格</p>
+  </text>
+  <shape id="fault2-card" type="rect" x="890" y="312" width="330" height="120" fill="#FFFFFF" stroke="divider" stroke-width="1"/>
+  <icon id="fault2-icon" name="construction" x="910" y="332" width="32" height="32" color="primary"/>
+  <text id="fault2-text" x="954" y="328" width="250" height="92" font="body" size="20" color="body-text" line-height="1.35">
+    <p><strong>故障 2 · 道路</strong></p>
+    <p>通往住宅街的道路有缺口</p>
+  </text>
+
+  <text id="opening-fund" x="540" y="458" width="200" height="64" font="data" size="52" color="accent-text" wrap="false">$500</text>
+  <text id="opening-fund-label" x="540" y="524" width="200" height="30" font="body" size="20" color="secondary-text">起步资金</text>
+  <shape id="goal-mark" type="rect" x="760" y="460" width="4" height="96" fill="primary"/>
+  <text id="opening-goal" x="780" y="456" width="440" height="104" font="body" size="20" color="body-text" anchor="middle" line-height="1.4">
+    <p color="secondary-text">开场目标只显示一句：</p>
+    <p><strong>“让这家商铺开张，并建设第一块住宅区。”</strong></p>
+  </text>
+
+  <text id="opening-note" x="540" y="590" width="680" height="56" font="caption" size="16" color="secondary-text" line-height="1.4">独立关卡存档模板，不覆盖玩家原有城市；住宅与商铺来自真实引擎已发展图块，不把刚划出的商业区画成营业商店。</text>
+  <text id="opening-page" x="1140" y="676" width="80" height="24" font="caption" size="14" color="secondary-text" align="right">03</text>
+</slide>

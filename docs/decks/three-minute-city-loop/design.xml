@@ -1,0 +1,19 @@
+<design>
+  <size width="1280" height="720"></size>
+  <color name="primary" value="#304C59"/>
+  <color name="body-text" value="#1C2326"/>
+  <color name="secondary-text" value="#5E696E"/>
+  <color name="background" value="#F4F7F6"/>
+  <color name="surface" value="#E6ECEA"/>
+  <color name="divider" value="#D0D8D6"/>
+  <color name="accent" value="#C3955E"/>
+  <color name="accent-text" value="#886133"/>
+  <color name="chart-series-1" value="#304C59"/>
+  <color name="chart-series-2" value="#88A0A8"/>
+  <color name="chart-series-2-text" value="#546B73"/>
+  <font name="display" family="Noto Serif SC" size="64"/>
+  <font name="heading" family="Noto Serif SC" size="38"/>
+  <font name="body" family="Noto Sans SC" size="22"/>
+  <font name="data" family="Noto Sans SC" size="22"/>
+  <font name="caption" family="Noto Sans SC" size="16"/>
+</design>

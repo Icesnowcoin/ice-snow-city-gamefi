@@ -1,0 +1,38 @@
+<slide id="economy">
+  <background color="background"/>
+  <text id="economy-title" x="60" y="56" width="1160" height="56" font="heading" size="38" color="body-text" anchor="middle" wrap="false">唯一策略选择与资金账</text>
+  <shape id="economy-rule" type="line" x="60" y="124" width="1160" height="0" stroke="primary" stroke-width="1"/>
+
+  <shape id="direct-card" type="rect" x="60" y="150" width="540" height="140" fill="#FFFFFF" stroke="divider" stroke-width="1"/>
+  <shape id="direct-bar" type="rect" x="60" y="150" width="6" height="140" fill="chart-series-2"/>
+  <text id="direct-price" x="86" y="166" width="140" height="60" font="data" size="44" color="accent-text" wrap="false">$20</text>
+  <text id="direct-text" x="236" y="164" width="350" height="112" font="body" size="20" color="body-text" anchor="middle" line-height="1.4">
+    <p><strong>直连 · 2 格道路</strong></p>
+    <p>更靠近现有街口</p>
+    <p color="secondary-text">最终结余 <strong color="body-text">$870</strong></p>
+  </text>
+
+  <shape id="bypass-card" type="rect" x="60" y="306" width="540" height="140" fill="#FFFFFF" stroke="divider" stroke-width="1"/>
+  <shape id="bypass-bar" type="rect" x="60" y="306" width="6" height="140" fill="chart-series-1"/>
+  <text id="bypass-price" x="86" y="322" width="140" height="60" font="data" size="44" color="accent-text" wrap="false">$50</text>
+  <text id="bypass-text" x="236" y="320" width="350" height="112" font="body" size="20" color="body-text" anchor="middle" line-height="1.4">
+    <p><strong>绕行 · 5 格道路</strong></p>
+    <p>另一片扩张空地纳入临路范围</p>
+    <p color="secondary-text">最终结余 <strong color="body-text">$840</strong></p>
+  </text>
+
+  <text id="economy-notes" x="60" y="468" width="540" height="180" font="body" size="20" color="body-text" line-height="1.4">
+    <ul>
+      <li space-after="6">已逐项核算：电线 2×$5，委托款 +$500，住宅区 $100；每一步都付得起</li>
+      <li space-after="6">原生模拟的额外收支单独保留，不强写期末余额</li>
+      <li>$500 是明确标注的系统委托，不是税收或零售利润，也不生成 ISC</li>
+    </ul>
+  </text>
+
+  <text id="chart-caption" x="640" y="146" width="580" height="26" font="caption" size="16" color="secondary-text">各节点资金余额（美元）</text>
+  <chart id="balance-chart" type="line" x="640" y="176" width="580" height="472" font="data" text-size="16" text-color="#5E696E" categories="开局,修电后,铺路后,领款后,扩建后" color="chart-series-2,chart-series-1" legend="bottom" y-min="0" y-max="1100" marker="true" marker-size="7" line-width="3" data-labels="true" gridline-color="#D0D8D6">
+    <series name="直连" values="500,490,470,970,870"/>
+    <series name="绕行" values="500,490,440,940,840"/>
+  </chart>
+  <text id="economy-page" x="1140" y="676" width="80" height="24" font="caption" size="14" color="secondary-text" align="right">05</text>
+</slide>

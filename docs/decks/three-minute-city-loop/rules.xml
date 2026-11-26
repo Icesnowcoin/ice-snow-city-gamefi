@@ -1,0 +1,38 @@
+<slide id="rules">
+  <background color="background"/>
+  <text id="rules-title" x="60" y="56" width="1160" height="56" font="heading" size="38" color="body-text" anchor="middle" wrap="false">三条硬规则</text>
+  <shape id="rules-rule" type="line" x="60" y="124" width="1160" height="0" stroke="primary" stroke-width="1"/>
+
+  <shape id="rule1-card" type="rect" x="60" y="152" width="373" height="320" fill="#FFFFFF" stroke="divider" stroke-width="1"/>
+  <icon id="rule1-icon" name="hammer" x="84" y="176" width="36" height="36" color="primary"/>
+  <text id="rule1-num" x="353" y="172" width="60" height="44" font="data" size="30" color="divider" align="right">1</text>
+  <text id="rule1-text" x="84" y="232" width="325" height="220" font="body" size="20" color="body-text" line-height="1.45">
+    <p font="heading" size="26" space-after="10">建设是真建设</p>
+    <p>电线、道路、住宅区写入真实原生地图，按工具结果扣费；刷新后仍在，取消没有损失。</p>
+  </text>
+
+  <shape id="rule2-card" type="rect" x="453" y="152" width="373" height="320" fill="#FFFFFF" stroke="divider" stroke-width="1"/>
+  <icon id="rule2-icon" name="store" x="477" y="176" width="36" height="36" color="primary"/>
+  <text id="rule2-num" x="746" y="172" width="60" height="44" font="data" size="30" color="divider" align="right">2</text>
+  <text id="rule2-text" x="477" y="232" width="325" height="220" font="body" size="20" color="body-text" line-height="1.45">
+    <p font="heading" size="26" space-after="10">开张有条件</p>
+    <p>未真实通电、道路未连通或商铺受损时不积累进度；扫描未完成就显示“正在检查供电”，不提前亮灯。</p>
+  </text>
+
+  <shape id="rule3-card" type="rect" x="846" y="152" width="373" height="320" fill="#FFFFFF" stroke="divider" stroke-width="1"/>
+  <icon id="rule3-icon" name="shield-check" x="870" y="176" width="36" height="36" color="accent"/>
+  <text id="rule3-num" x="1139" y="172" width="60" height="44" font="data" size="30" color="divider" align="right">3</text>
+  <text id="rule3-text" x="870" y="232" width="325" height="220" font="body" size="20" color="body-text" line-height="1.45">
+    <p font="heading" size="26" space-after="10">收益只能领一次</p>
+    <p>委托款、领取标记与城市资金作为一致状态保存；连点、刷新、退出重入都不能重复拿钱。</p>
+  </text>
+
+  <shape id="timing-band" type="rect" x="60" y="496" width="1160" height="150" fill="surface"/>
+  <shape id="timing-mark" type="rect" x="60" y="496" width="6" height="150" fill="primary"/>
+  <icon id="timing-icon" name="clock" x="92" y="530" width="40" height="40" color="primary"/>
+  <text id="timing-text" x="156" y="510" width="1040" height="122" font="body" size="20" color="body-text" anchor="middle" line-height="1.45">
+    <p font="heading" size="24" space-after="6">关卡计时独立于世界日历</p>
+    <p>三分钟只是首关建议时长，不替代 4320 单位 / 7.2 分钟的游戏日。页面隐藏或暂停时不累计准备时间；条件中断时进度暂停，不凭时间自动成功。</p>
+  </text>
+  <text id="rules-page" x="1140" y="676" width="80" height="24" font="caption" size="14" color="secondary-text" align="right">06</text>
+</slide>
