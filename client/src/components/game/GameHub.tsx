@@ -1,6 +1,6 @@
 import '@/first-store.css';
 import { useEffect, useRef, useState } from 'react';
-import { Clock, Coins } from 'lucide-react';
+import { Clock, Coins, Wallet } from 'lucide-react';
 import CoreResourceCyclePanel from './CoreResourceCyclePanel';
 import CityDistrictScene2D from './CityDistrictScene2D';
 import MicropolisCityScene from './MicropolisCityScene';
@@ -234,11 +234,12 @@ export function GameHub() {
   const displayTime = `${String(Math.floor(dayMinutes / 60)).padStart(2, '0')}:${String(dayMinutes % 60).padStart(2, '0')}`;
   return (
     <div className="game-hub-mobile" data-view="scenes" data-play-mode="city-simulation">
-      <header className="isc-game-header">
-        <strong>Ice Snow City</strong>
-        <a href="/game/first-store" className="first-store-entry">首关 · 第一家店开张</a>
+      <header className="isc-game-header" aria-label="冰雪城市游戏状态与入口">
+        <strong title="Ice Snow City">冰雪城市</strong>
+        <a href="/game/first-store" className="first-store-entry" aria-label="首关 · 第一家店开张">首关 · 开店</a>
         <span className="isc-game-header__time" aria-label={`城市时间 ${displayTime}`}><Clock aria-hidden="true" />{displayTime}</span>
         <span className="isc-game-header__funds" data-testid="isc-balance" aria-label={`ISC 余额 ${iscBalance}`}><Coins aria-hidden="true" />ISC {iscBalance.toLocaleString()}</span>
+        <a href="/wallet" className="isc-game-header__wallet" aria-label="打开钱包"><Wallet aria-hidden="true" />钱包</a>
       </header>
       {systemicResourceCrisis && <div data-testid="systemic-resource-crisis-pulse" className="systemic-resource-crisis-pulse" aria-label="系统性资源危机，三个或以上资源严重赤字" aria-live="assertive" />}
       {crisisResolutionPulse && <div data-testid="crisis-resolution-pulse" className="crisis-resolution-pulse" aria-label="危机已解除，资源状态恢复安全" aria-live="polite" />}

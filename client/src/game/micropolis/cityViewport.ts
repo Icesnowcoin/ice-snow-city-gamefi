@@ -1,5 +1,5 @@
 export const CITY_TILE_SIZE = 16;
-export const DEFAULT_CITY_ZOOM = 1.25;
+export const DEFAULT_CITY_ZOOM = 2;
 export const MIN_CITY_ZOOM = 0.75;
 export const MAX_CITY_ZOOM = 3;
 export type CityViewport = { x: number; y: number; zoom: number };

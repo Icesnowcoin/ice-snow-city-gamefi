@@ -4,8 +4,9 @@ import { inspectCityTile, needsConstructionConfirmation, previewCityConstruction
 import { buildFirstStoreTemplate, FIRST_STORE, FIRST_STORE_SAVE_KEY, initialQuest, evaluateQuest, stageOf, advancePrepare, claimBounty, parseLevel, serializeLevel, levelAllowsTool, refreshFirstStorePower, isShopPowered, isRoadConnected, type QuestState } from '@/game/micropolis/firstStoreLevel';
 import { FirstStoreObjective, FirstStoreMapHints, FirstStoreActions, LEVEL_PLANS, type LevelPlan, type PlanId } from './FirstStoreOverlay';
 import { initializeStarterTown } from '@/game/micropolis/micropolisStarterTown';
-import { classifyWinterTile, drawWinterCity, winterVisibleBounds } from '@/game/micropolis/winterCityRenderer';
-import { collectWinterWindowLights } from '@/game/micropolis/winterCityLighting';
+import { classifyWinterTile, drawWinterCity, winterVisibleBounds, clearWinterCityRendererCache } from '@/game/micropolis/winterCityRenderer';
+import { collectWinterWindowLights, collectWinterArtLights } from '@/game/micropolis/winterCityLighting';
+import { loadWinterCityArt, getWinterArtReadyCount } from '@/game/micropolis/winterCityArtAssets';
 import { FALLBACK_TILE, MICROPOLIS_CACHE_NAME, MICROPOLIS_CACHE_VERSION, MICROPOLIS_HARD_TIMEOUTS, MICROPOLIS_TOOLS, ROAD_UPGRADE_COST, createMicropolisBrowserSession, type MicropolisBrowserPreflight, type MicropolisSession, type MicropolisSnapshot, type MicropolisTool, withMicropolisHardTimeout } from '@/game/micropolis/micropolisBridge';
 import { isCoveredByUtility, isZoneTile, REAL_MICROPOLIS_TILES } from '@/game/micropolis/cityUtilityModel';
 import { isBuildingConnected } from '@/game/micropolis/utilityNetwork';
@@ -104,6 +105,12 @@ function drawNightLighting(canvas: HTMLCanvasElement, session: MicropolisSession
     const px = width / 2 + (light.x - viewport.x) * tilePixels;
     const py = height / 2 + (light.y - viewport.y) * tilePixels;
     ctx.fillRect(px, py, light.width * tilePixels, light.height * tilePixels);
+  }
+  ctx.globalAlpha = intensity;
+  for (const light of collectWinterArtLights(session, bounds)) {
+    const px = width / 2 + (light.x - viewport.x) * tilePixels;
+    const py = height / 2 + (light.y - viewport.y) * tilePixels;
+    ctx.drawImage(light.image, px, py, light.width * tilePixels, light.height * tilePixels);
   }
   ctx.restore();
 }
@@ -333,6 +340,15 @@ export default function MicropolisCityScene({ firstStore = false, gameTime, city
 
   useEffect(() => {
     let disposed = false;
+    const stopArt = loadWinterCityArt(() => {
+      if (disposed) return;
+      const canvas = canvasRef.current;
+      if (canvas) {
+        clearWinterCityRendererCache(canvas);
+        canvas.dataset.winterArt = String(getWinterArtReadyCount());
+      }
+      repaintRef.current();
+    });
     const atlas = new Image();
     atlas.src = '/micropolis/snow.png';
     atlasRef.current = atlas;
@@ -386,7 +402,11 @@ export default function MicropolisCityScene({ firstStore = false, gameTime, city
           } else {
             setLoadStage('starter-town');
             const starter = initializeStarterTown(created);
-            if (!disposed) setViewport(current => ({ ...current, ...starter.center }));
+            const focus = starter.builtArea ? {
+              x: (starter.builtArea.minX + starter.builtArea.maxX) / 2,
+              y: (starter.builtArea.minY + starter.builtArea.maxY) / 2,
+            } : starter.center;
+            if (!disposed) setViewport(current => ({ ...current, ...focus }));
           }
         }
         if (disposed) { created.dispose(); return; }
@@ -416,6 +436,7 @@ export default function MicropolisCityScene({ firstStore = false, gameTime, city
     });
     return () => {
       disposed = true;
+      stopArt();
       atlas.onload = null;
       if (persistTimerRef.current) window.clearTimeout(persistTimerRef.current);
       persistTimerRef.current = null;

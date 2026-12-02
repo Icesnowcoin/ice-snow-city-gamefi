@@ -8,7 +8,7 @@ const app=express(); app.use(express.static(resolve('dist/public')));
 app.get('/api/trpc/auth.me',(_q,r)=>r.json({result:{data:{json:null}}}));
 app.get('*',(_q,r)=>r.sendFile(resolve('dist/public/index.html')));
 const server=await new Promise(done=>{const s=app.listen(0,'127.0.0.1',()=>done(s));});
-const url=`http://127.0.0.1:${server.address().port}/game/first-store`;
+const url=`${process.env.ISC_LEVEL_BASE_URL || `http://127.0.0.1:${server.address().port}`}/game/first-store`;
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
 const key='ice-snow-city:first-store-level:v1';
 const results=[];
@@ -16,7 +16,7 @@ try {
  for(const [width,height] of [[844,390],[667,375]]) {
   const ctx=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:2});
   const page=await ctx.newPage(); const errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(url); await page.getByRole('button',{name:/修复电网/}).waitFor();
+  await page.goto(url,{waitUntil:"commit",timeout:60000}); await page.getByRole('button',{name:/修复电网/}).waitFor();
   await page.locator('.first-store-pause').click();
   const canvas=page.locator('.isc-micropolis-city__canvas');
   const xBefore=Number(await canvas.getAttribute('data-viewport-x'));
@@ -39,7 +39,7 @@ try {
   await page.getByRole('button',{name:'取消施工',exact:true}).click();
   assert.equal(JSON.parse(JSON.parse(await page.evaluate(k=>localStorage.getItem(k),key)).city).funds,500);
   // A second page updates the same city; the stale first page must not overwrite it.
-  const other=await ctx.newPage();await other.goto(url);await other.getByRole('button',{name:/修复电网/}).waitFor();
+  const other=await ctx.newPage();await other.goto(url,{waitUntil:"commit",timeout:60000});await other.getByRole('button',{name:/修复电网/}).waitFor();
   await other.locator('.first-store-pause').click();
   await other.getByRole('button',{name:/修复电网/}).click();await other.getByRole('button',{name:'确认施工',exact:true}).click();
   const newSave=await other.evaluate(k=>localStorage.getItem(k),key);

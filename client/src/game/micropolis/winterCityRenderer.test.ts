@@ -176,6 +176,7 @@ function mockCanvas() {
     fillRect: vi.fn(), strokeRect: vi.fn(), clearRect: vi.fn(), drawImage: vi.fn(),
     beginPath: vi.fn(), closePath: vi.fn(), moveTo: vi.fn(), lineTo: vi.fn(),
     fill: vi.fn(), stroke: vi.fn(), ellipse: vi.fn(), setLineDash: vi.fn(),
+    rect: vi.fn(), clip: vi.fn(), quadraticCurveTo: vi.fn(),
     fillStyle: '', strokeStyle: '', lineWidth: 1, lineCap: 'butt', globalAlpha: 1,
     globalCompositeOperation: 'source-over', imageSmoothingEnabled: true,
   };

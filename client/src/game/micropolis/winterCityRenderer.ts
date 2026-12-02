@@ -1,5 +1,8 @@
 import { CITY_TILE_SIZE, type CityViewport } from './cityViewport';
 import type { MicropolisSession } from './micropolisBridge';
+import { getWinterArtImage } from './winterCityArtAssets';
+import { winterHouseArt, winterBuildingArt, type WinterArtPlacement } from './winterArtLayout';
+import { paintWinterRoad, paintWinterSnowBackground } from './winterGroundArt';
 
 /**
  * A software winter skin, NOT a simulation or a replacement map.
@@ -282,23 +285,6 @@ function paintWater(ctx: CanvasRenderingContext2D, mask: number, variant: number
   }
 }
 
-function paintRoad(ctx: CanvasRenderingContext2D, tile: WinterTile): void {
-  ctx.lineCap = 'butt';
-  connections(ctx, tile.road, '#ccd8dd', 14.0); // ploughed snow shoulder
-  connections(ctx, tile.road, '#63727a', 11.3);
-  connections(ctx, tile.road, '#47545d', 9.4);
-  const straight = tile.road === (E | W) || tile.road === (N | S);
-  // Lane paint is restrained and disappears before junction centres.
-  ctx.setLineDash([2.7, 3.0]);
-  connections(ctx, tile.road, 'rgba(238,231,208,.66)', .42);
-  ctx.setLineDash([]);
-  if (!straight) { ctx.fillStyle = '#47545d'; ctx.fillRect(5.8, 5.8, 4.4, 4.4); }
-  if (tile.bridge) {
-    if (tile.road === (E | W)) { line(ctx, [0, 1, 16, 1], '#dae7eb', .9); line(ctx, [0, 15, 16, 15], '#c0d1d7', .9); }
-    else { line(ctx, [1, 0, 1, 16], '#dae7eb', .9); line(ctx, [15, 0, 15, 16], '#c0d1d7', .9); }
-  }
-}
-
 function paintRail(ctx: CanvasRenderingContext2D, mask: number): void {
   connections(ctx, mask, '#a6b2b8', 5.0);
   connections(ctx, mask, '#586772', 3.5);
@@ -338,7 +324,7 @@ function groundSprite(cache: RendererCache, tile: WinterTile, neighbors: number,
       line(ctx, [0, 11.5, 16, 11.5], '#f9faf7', 2.0);
       line(ctx, [10.2, 0, 10.2, 16], '#f6f8f5', 1.6);
     }
-    if (tile.road) paintRoad(ctx, tile);
+    if (tile.road) paintWinterRoad(ctx, tile);
     if (tile.rail) paintRail(ctx, tile.rail);
     if (tile.wire) paintWire(ctx, tile.wire);
   });
@@ -413,18 +399,19 @@ function buildingBox(ctx: CanvasRenderingContext2D, x: number, y: number, w: num
   line(ctx, [x + skew, front, x + w + skew, front], palette.side, .7);
 }
 
-function paintLot(ctx: CanvasRenderingContext2D, kind: WinterBuildingKind, size: number): void {
+function paintLot(ctx: CanvasRenderingContext2D, kind: WinterBuildingKind, size: number, hasStructures: boolean): void {
   const colors = { residential: '#e0ebe3', commercial: '#dce8ed', industrial: '#e8e3d8' };
-  ctx.fillStyle = SNOW; ctx.fillRect(0, 0, size, size);
-  ctx.fillStyle = colors[kind as keyof typeof colors] ?? '#e3e8e8'; ctx.fillRect(.7, .7, size - 1.4, size - 1.4);
-  ctx.strokeStyle = 'rgba(104,127,137,.23)'; ctx.lineWidth = .55; ctx.strokeRect(.9, .9, size - 1.8, size - 1.8);
+  if (!hasStructures) {
+    ctx.fillStyle = colors[kind as keyof typeof colors] ?? '#e3e8e8';
+    ctx.globalAlpha = .42; ctx.fillRect(.7, .7, size - 1.4, size - 1.4); ctx.globalAlpha = 1;
+  }
   line(ctx, [1, size - 5.1, size - 1, size - 5.1], '#f8faf7', 3.6);
 }
 
 function lotSprite(cache: RendererCache, building: WinterBuilding): Sprite | null {
   const size = building.size * 16;
   return makeSprite(cache, `lot:${building.kind}:${building.size}:${building.stage === 0 && building.houses.length === 0}`, size, size, 0, 0, (ctx) => {
-    paintLot(ctx, building.kind, size);
+    paintLot(ctx, building.kind, size, building.stage > 0 || building.houses.length > 0);
     if (building.stage === 0 && building.houses.length === 0) {
       // Cleared native R/C/I zones: a survey site and modest foundation, no home.
       ctx.strokeStyle = '#bcc9c5'; ctx.lineWidth = .7; ctx.setLineDash([2.2, 1.8]);
@@ -439,6 +426,12 @@ function lotSprite(cache: RendererCache, building: WinterBuilding): Sprite | nul
 
 function houseSprite(cache: RendererCache, tile: number): Sprite | null {
   const variant = Math.floor((tile - 249) / 3) % 4;
+  const art = winterHouseArt(tile);
+  if (art && getWinterArtImage(art.asset)) {
+    return makeSprite(cache, `house-art:${variant}:${tile % 3}`, 28, 44, -4, -20, ctx => {
+      ctx.translate(4, 20); paintArt(ctx, [art]);
+    });
+  }
   return makeSprite(cache, `house:${variant}:${tile % 3}`, 27, 29, -3, -10, (ctx) => {
     buildingBox(ctx, 4, 15, 9 + tile % 2, 7, 4.1, HOME[variant], true);
     ctx.fillStyle = '#827c73'; ctx.fillRect(10, 19.2, 1.7, 2.8);
@@ -446,8 +439,21 @@ function houseSprite(cache: RendererCache, tile: number): Sprite | null {
   });
 }
 
+function paintArt(ctx: CanvasRenderingContext2D, placements: WinterArtPlacement[]): void {
+  for (const art of placements) {
+    const image = getWinterArtImage(art.asset);
+    if (image) ctx.drawImage(image, art.left, art.top, art.width, art.height);
+  }
+}
+
 function buildingSprite(cache: RendererCache, building: WinterBuilding): Sprite | null {
   const size = building.size * 16;
+  const art = winterBuildingArt(building);
+  if (art.length && art.every(item => getWinterArtImage(item.asset))) {
+    return makeSprite(cache, `building-art:${building.kind}:${building.stage}:${building.variant}`, size + PAD * 2, size + PAD * 2 + 24, -PAD, -PAD - 24, ctx => {
+      ctx.translate(PAD, PAD + 24); paintArt(ctx, art);
+    });
+  }
   return makeSprite(cache, `b:${building.kind}:${building.stage}:${building.variant}`, size + PAD * 2, size + PAD * 2 + 24, -PAD, -PAD - 24, (ctx) => {
     ctx.translate(PAD, PAD + 24);
     const stage = building.stage;
@@ -545,7 +551,7 @@ export function drawWinterCity(canvas: HTMLCanvasElement, session: WinterCitySes
   if (cache.owners.length !== session.width * session.height) cache.owners = new Int16Array(session.width * session.height);
   cache.owners.fill(0); cache.hits = 0; cache.misses = 0;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  ctx.imageSmoothingEnabled = true; ctx.fillStyle = SNOW; ctx.fillRect(0, 0, width, height);
+  ctx.imageSmoothingEnabled = true; paintWinterSnowBackground(ctx, width, height);
   const bounds = winterVisibleBounds(viewport, rect.width, rect.height, session.width, session.height);
   const buildings = session.fallback ? [] : collectWinterBuildings(session.mapData, session.width, session.height, bounds);
   stats.buildings = buildings.filter((building) => building.custom).length;

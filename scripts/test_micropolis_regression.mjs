@@ -17,6 +17,8 @@ const steps = [
       'client/src/game/micropolis/micropolisStarterTown.integration.test.ts',
       'client/src/game/micropolis/winterCityRenderer.test.ts',
       'client/src/game/micropolis/winterCityLighting.test.ts',
+      'client/src/game/micropolis/winterCityArtAssets.test.ts',
+      'client/src/game/micropolis/winterGroundArt.test.ts',
       'client/src/game/micropolis/cityConstruction.test.ts',
       'client/src/game/micropolis/micropolisPersistence.test.ts',
       'client/src/game/micropolis/cityFrameLoop.test.ts',

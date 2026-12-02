@@ -103,7 +103,7 @@ export default function GameLayout({ children }: GameLayoutProps) {
   if (immersiveGameRoute) {
     return (
       <NetworkModeProvider>
-        <div className="game-immersive-shell h-screen w-screen overflow-hidden bg-slate-950 text-slate-100">
+        <div className="game-immersive-shell h-dvh w-full overflow-hidden bg-slate-950 text-slate-100">
           {showPerformanceMonitor && <PerformanceMonitorPanel onClose={() => setShowPerformanceMonitor(false)} />}
           <main className="h-full w-full overflow-hidden">{children}</main>
           <div className="game-portrait-guard" role="status" aria-live="polite">

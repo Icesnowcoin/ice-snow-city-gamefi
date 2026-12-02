@@ -5,9 +5,9 @@ const map = { width: 120, height: 100 };
 const bounds = { left: 10, top: 40, width: 844, height: 300 };
 
 describe('mobile city viewport', () => {
-  it('opens at a wider street-block scale rather than filling the screen with a few roofs', () => {
+  it('opens close enough to read winter facades while preserving a whole street block', () => {
     expect(DEFAULT_CITY_ZOOM).toBeLessThan(2.5);
-    expect(DEFAULT_CITY_ZOOM * CITY_TILE_SIZE).toBe(20);
+    expect(DEFAULT_CITY_ZOOM * CITY_TILE_SIZE).toBe(32);
   });
   it('clamps zoom and prevents panning beyond the map at both edges', () => {
     const low = clampCityViewport({ x: -999, y: -999, zoom: .1 }, map, bounds);
@@ -30,7 +30,7 @@ describe('mobile city viewport', () => {
     expect(landscape.y).toBeLessThan(portrait.y);
   });
   it('maps rendered tile centers back to the same real tile after zoom and panning', () => {
-    for (const zoom of [.75, 1.25, 2.5, 3]) {
+    for (const zoom of [.75, 1.25, DEFAULT_CITY_ZOOM, 2.5, 3]) {
       const view = { x: 58.2, y: 47.7, zoom };
       const target = { x: 61, y: 48 };
       const x = bounds.left + bounds.width / 2 + (target.x + .5 - view.x) * CITY_TILE_SIZE * zoom;

@@ -48,12 +48,13 @@
 @media (orientation: portrait) and (max-width: 767px) {
   .isc-opening-hero-frame { display: none; }
   .isc-opening-landscape-guard { display: grid; justify-items: center; gap: .75rem; padding: 1.2rem; text-align: center; }
-  .game-portrait-guard { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: #071324; }
-  .game-portrait-guard__card { display: grid; gap: .65rem; text-align: center; padding: 1.2rem; }
+  .game-portrait-guard { position: fixed; inset: 0; z-index: 90; height: 100dvh; display: grid; place-items: center; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); background: #071324; }
+  .game-portrait-guard__card { display: grid; gap: .65rem; text-align: center; padding: 1.2rem; color: #f5f1e8; }
 }
 
 /* The current game has two destinations only: playable street and city operations. */
-.game-hub-mobile { height: 100svh; min-height: 0; overflow: hidden; background: #142235; color: #f4f8f8; }
+.game-immersive-shell { position: relative; width: 100%; height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; background: #dbe8ed; }
+.game-hub-mobile { position: relative; height: 100%; height: 100dvh; min-height: 0; overflow: hidden; background: #dbe8ed; color: #f4f8f8; }
 .isc-game-header { position: fixed; inset: 0 0 auto; z-index: 48; min-height: calc(3.35rem + env(safe-area-inset-top)); display: flex; align-items: center; gap: .75rem; padding: max(.35rem, env(safe-area-inset-top)) max(.8rem, env(safe-area-inset-right)) .35rem max(.8rem, env(safe-area-inset-left)); border-bottom: 1px solid rgb(163 211 227 / 43%); background: #121f31; }
 .isc-game-header strong { font-size: clamp(.9rem, 2vw, 1.1rem); white-space: nowrap; }
 .isc-game-header__time, .isc-game-header__funds { display: inline-flex; align-items: center; gap: .35rem; min-height: 2rem; padding: .2rem .5rem; border-radius: .45rem; background: rgb(169 217 228 / 9%); font-size: .75rem; white-space: nowrap; }
@@ -61,6 +62,18 @@
 .isc-game-header__funds { margin-left: auto; color: #f3dca5; }
 .isc-game-header svg { width: 1rem; height: 1rem; }
 .isc-game-content { height: 100%; padding-top: calc(3.35rem + env(safe-area-inset-top)); padding-bottom: calc(3.4rem + env(safe-area-inset-bottom)); }
+/* Playable city: chrome overlays the world; safe areas protect controls, not shrink the canvas. */
+.game-hub-mobile[data-play-mode="city-simulation"] .isc-game-content { position: absolute; inset: 0; min-height: 0; padding: 0; }
+.game-hub-mobile[data-play-mode="city-simulation"] .isc-game-header { position: absolute; inset: calc(env(safe-area-inset-top, 0px) + .375rem) max(.5rem, env(safe-area-inset-right, 0px)) auto max(.5rem, env(safe-area-inset-left, 0px)); min-height: 44px; height: 44px; gap: .375rem; padding: 0; border: 0; background: transparent; pointer-events: none; }
+.game-hub-mobile[data-play-mode="city-simulation"] .isc-game-header > * { flex-shrink: 0; pointer-events: auto; border: 1px solid rgb(248 241 226 / 22%); border-radius: 999px; background: rgb(17 43 48 / 80%); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.game-hub-mobile[data-play-mode="city-simulation"] .isc-game-header strong { display: flex; align-items: center; min-height: 30px; padding: .2rem .65rem; color: #f5f1e8; font-size: .8rem; letter-spacing: .025em; }
+.game-hub-mobile[data-play-mode="city-simulation"] .isc-game-header__time,
+.game-hub-mobile[data-play-mode="city-simulation"] .isc-game-header__funds { min-height: 30px; padding: .2rem .6rem; font-size: .7rem; font-variant-numeric: tabular-nums; }
+.game-hub-mobile[data-play-mode="city-simulation"] .isc-game-header__time { margin-left: auto; color: #c9e2d8; }
+.game-hub-mobile[data-play-mode="city-simulation"] .isc-game-header__funds { margin-left: 0; color: #f0dfb9; }
+.game-hub-mobile[data-play-mode="city-simulation"] .isc-game-header :is(.first-store-entry, .isc-game-header__wallet) { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; min-width: 44px; min-height: 44px; padding: .25rem .65rem; color: #f5f1e8; font-size: .7rem; white-space: nowrap; text-decoration: none; touch-action: manipulation; }
+.game-hub-mobile[data-play-mode="city-simulation"] .isc-game-header a:focus-visible { outline: 2px solid #ffdda0; outline-offset: 2px; }
+.game-hub-mobile[data-play-mode="city-simulation"] .isc-game-header svg { width: .85rem; height: .85rem; }
 .isc-game-operations { height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: .75rem max(.75rem, env(safe-area-inset-right)) 1rem max(.75rem, env(safe-area-inset-left)); }
 .isc-game-operations > * { max-width: 70rem; margin-inline: auto; }
 .isc-operations-back { min-height: 44px; margin-bottom: .55rem; padding: .25rem .65rem; border: 1px solid rgb(197 233 228 / 45%); border-radius: .55rem; color: #d9f1ed; background: rgb(18 47 61 / 94%); font-size: .78rem; font-weight: 760; touch-action: manipulation; }

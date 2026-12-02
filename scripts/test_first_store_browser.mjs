@@ -12,7 +12,7 @@ app.use(express.static(resolve('dist/public')));
 app.get('/api/trpc/auth.me', (_req, res) => res.json({ result: { data: { json: null } } }));
 app.get('*', (_req, res) => res.sendFile(resolve('dist/public/index.html')));
 const server = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
-const url = `http://127.0.0.1:${server.address().port}`;
+const url = process.env.ISC_LEVEL_BASE_URL || `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ executablePath: '/usr/bin/chromium', headless: true, args: ['--no-sandbox'] });
 const LEVEL = 'ice-snow-city:first-store-level:v1';
 const NORMAL = 'ice-snow-city:micropolis:autosave:v1';
@@ -51,7 +51,7 @@ try {
     const frame = now => { if (previous !== undefined) window.__firstPerf.frames.push(now - previous); previous = now; requestAnimationFrame(frame); }; requestAnimationFrame(frame);
   });
   // Establish a real existing city, then verify the level does not touch its save.
-  await page.goto(`${url}/game`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${url}/game`, { waitUntil: 'commit', timeout: 60000 });
   await page.getByRole('button', { name: '进入游戏', exact: true }).click();
   await page.waitForFunction(() => { const b = document.querySelector('.isc-micropolis-city__toolbar button'); return b && !b.disabled; }, null, { timeout: 60000 });
   await page.getByRole('button', { name: '暂停模拟', exact: true }).click();
@@ -125,7 +125,7 @@ try {
   assert.equal(await funds(page), expected + 100);
   assert.equal((await save(page)).quest.claimed, true);
   // Refresh after claim; no duplicate reward and no reset to template.
-  await page.reload({ waitUntil: 'domcontentloaded' }); await ready(page); await pause(page);
+  await page.reload({ waitUntil: 'commit', timeout: 60000 }); await ready(page); await pause(page);
   assert.equal(await stage(page), 'expand');
   assert.equal(await funds(page), expected + 100);
   assert.equal(await page.getByRole('button', { name: /领取委托款/ }).count(), 0);
@@ -148,7 +148,7 @@ try {
   assert.equal(await map(page), mapBeforeContinue);
   assert.ok(await page.locator('.isc-micropolis-city__toolbar').isVisible());
   assert.equal(await page.evaluate(k => localStorage.getItem(k), NORMAL), original);
-  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.reload({ waitUntil: 'commit', timeout: 60000 });
   await page.locator('.isc-micropolis-city__toolbar button').first().waitFor({ state: 'visible' }); await pause(page);
   assert.equal((await save(page)).quest.continuing, true);
   assert.equal(await funds(page), expected);
@@ -161,7 +161,7 @@ try {
  // Corruption must explicitly block and not overwrite either save.
  const ctx = await browser.newContext({ viewport: {width: 844, height: 390} }); const p = await ctx.newPage();
  await p.addInitScript(k => localStorage.setItem(k, '{bad-json'), LEVEL);
- await p.goto(`${url}/game/first-store`); await p.locator('[data-testid="micropolis-wasm-error"]').waitFor({ timeout: 60000 });
+ await p.goto(`${url}/game/first-store`, {waitUntil:"commit", timeout:60000}); await p.locator('[data-testid="micropolis-wasm-error"]').waitFor({ timeout: 60000 });
  assert.equal(await raw(p), '{bad-json');
  results.push({ corruptSaveBlocked: true, corruptSavePreserved: true });
  await ctx.close();

@@ -1,0 +1,178 @@
+{
+  "testedAt": "2026-12-02T14:15:15.883Z",
+  "environment": "Complete production Express server, real Managed Storage images, real MicropolisCore WASM; Chromium touch/CPU emulation, NOT physical phone",
+  "results": [
+    {
+      "name": "day-844",
+      "width": 844,
+      "height": 390,
+      "DPR": 2,
+      "CPU": 4,
+      "artwork": [
+        "/manus-storage/public/cottage_c2d366e0.webp",
+        "/manus-storage/public/factory_b308ee1d.webp"
+      ],
+      "ui": {
+        "canvasWidth": 844,
+        "canvasHeight": 390,
+        "innerHeight": 390,
+        "toolbarHeight": 52,
+        "zoom": 2,
+        "toolCount": 11,
+        "minToolHeight": 44
+      },
+      "screenshot": "/home/ubuntu/ice_snow_city_agent/reports/winter-visual/day-844.png",
+      "p95Ms": 66.60000000000036,
+      "mainThreadBusyPct": 45.562603530577235,
+      "budgetPassed": true,
+      "gameplay": {
+        "realMapSize": "120x100",
+        "mapAccess": {
+          "touchableFraction": 0.5875,
+          "viewportHeightFraction": 1
+        },
+        "pausedStable": true,
+        "pausedClockStable": true,
+        "zoomChangesViewport": true,
+        "zoomDoesNotBuildOrSpend": true,
+        "touchBuild": true,
+        "touchDrag": true,
+        "dragDoesNotBuild": true,
+        "pagehideSafetyCopy": true,
+        "reloadRestoresRoadAndFunds": true,
+        "screenshot": "/home/ubuntu/ice_snow_city_agent/reports/winter-visual/day-844-gameplay.png"
+      },
+      "pageErrors": []
+    },
+    {
+      "name": "day-667",
+      "width": 667,
+      "height": 375,
+      "DPR": 2,
+      "CPU": 4,
+      "artwork": [
+        "/manus-storage/public/cottage_c2d366e0.webp",
+        "/manus-storage/public/factory_b308ee1d.webp"
+      ],
+      "ui": {
+        "canvasWidth": 667,
+        "canvasHeight": 375,
+        "innerHeight": 375,
+        "toolbarHeight": 52,
+        "zoom": 2,
+        "toolCount": 11,
+        "minToolHeight": 44
+      },
+      "screenshot": "/home/ubuntu/ice_snow_city_agent/reports/winter-visual/day-667.png",
+      "p95Ms": 50,
+      "mainThreadBusyPct": 40.07734665464612,
+      "budgetPassed": true,
+      "gameplay": {
+        "realMapSize": "120x100",
+        "mapAccess": {
+          "touchableFraction": 0.6875,
+          "viewportHeightFraction": 1
+        },
+        "pausedStable": true,
+        "pausedClockStable": true,
+        "zoomChangesViewport": true,
+        "zoomDoesNotBuildOrSpend": true,
+        "touchBuild": true,
+        "touchDrag": true,
+        "dragDoesNotBuild": true,
+        "pagehideSafetyCopy": true,
+        "reloadRestoresRoadAndFunds": true,
+        "screenshot": "/home/ubuntu/ice_snow_city_agent/reports/winter-visual/day-667-gameplay.png"
+      },
+      "pageErrors": []
+    },
+    {
+      "name": "night-844",
+      "width": 844,
+      "height": 390,
+      "DPR": 2,
+      "CPU": 4,
+      "artwork": [
+        "/manus-storage/public/cottage_c2d366e0.webp",
+        "/manus-storage/public/factory_b308ee1d.webp",
+        "/manus-storage/public/cottage-lights_80f22232.webp",
+        "/manus-storage/public/factory-lights_d91a791d.webp"
+      ],
+      "ui": {
+        "canvasWidth": 844,
+        "canvasHeight": 390,
+        "innerHeight": 390,
+        "toolbarHeight": 52,
+        "zoom": 2,
+        "toolCount": 11,
+        "minToolHeight": 44
+      },
+      "screenshot": "/home/ubuntu/ice_snow_city_agent/reports/winter-visual/night-844.png",
+      "p95Ms": 50,
+      "mainThreadBusyPct": 38.49572446000151,
+      "budgetPassed": true,
+      "gameplay": {
+        "realMapSize": "120x100",
+        "mapAccess": {
+          "touchableFraction": 0.5875,
+          "viewportHeightFraction": 1
+        },
+        "pausedStable": true,
+        "pausedClockStable": true,
+        "zoomChangesViewport": true,
+        "zoomDoesNotBuildOrSpend": true,
+        "touchBuild": true,
+        "touchDrag": true,
+        "dragDoesNotBuild": true,
+        "pagehideSafetyCopy": true,
+        "reloadRestoresRoadAndFunds": true,
+        "screenshot": "/home/ubuntu/ice_snow_city_agent/reports/winter-visual/night-844-gameplay.png"
+      },
+      "pageErrors": []
+    },
+    {
+      "name": "night-coverage",
+      "width": 844,
+      "height": 390,
+      "DPR": 2,
+      "CPU": 4,
+      "artwork": [
+        "/manus-storage/public/cottage_c2d366e0.webp",
+        "/manus-storage/public/factory_b308ee1d.webp",
+        "/manus-storage/public/cottage-lights_80f22232.webp",
+        "/manus-storage/public/factory-lights_d91a791d.webp"
+      ],
+      "ui": {
+        "canvasWidth": 844,
+        "canvasHeight": 390,
+        "innerHeight": 390,
+        "toolbarHeight": 52,
+        "zoom": 2,
+        "toolCount": 11,
+        "minToolHeight": 44
+      },
+      "screenshot": "/home/ubuntu/ice_snow_city_agent/reports/winter-visual/night-coverage.png",
+      "p95Ms": 50,
+      "mainThreadBusyPct": 38.112321235070866,
+      "budgetPassed": true,
+      "gameplay": {
+        "realMapSize": "120x100",
+        "mapAccess": {
+          "touchableFraction": 0.45,
+          "viewportHeightFraction": 1
+        },
+        "pausedStable": true,
+        "pausedClockStable": true,
+        "zoomChangesViewport": true,
+        "zoomDoesNotBuildOrSpend": true,
+        "touchBuild": true,
+        "touchDrag": true,
+        "dragDoesNotBuild": true,
+        "pagehideSafetyCopy": true,
+        "reloadRestoresRoadAndFunds": true,
+        "screenshot": "/home/ubuntu/ice_snow_city_agent/reports/winter-visual/night-coverage-gameplay.png"
+      },
+      "pageErrors": []
+    }
+  ]
+}

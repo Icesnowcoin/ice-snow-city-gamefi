@@ -1,0 +1,54 @@
+{
+  "testedAt": "2026-12-02T14:17:35.546Z",
+  "environment": "Production build Chromium emulation; NOT iPhone/Android real device",
+  "results": [
+    {
+      "name": "direct-844",
+      "width": 844,
+      "height": 390,
+      "DPR": 2,
+      "CPU": 4,
+      "road": "短路直连",
+      "finalFunds": 870,
+      "p95Ms": 66.5,
+      "mainThreadBusyPct": 41.02892586708785,
+      "budgetPassed": true,
+      "pageErrors": [],
+      "flowPassed": true,
+      "originalCityPreserved": true,
+      "pausedTimerPassed": true,
+      "simulatedHiddenTimerPassed": true,
+      "restorePassed": true,
+      "claimOncePassed": true,
+      "doubleClickClaimPassed": true,
+      "quotaRollbackPassed": true,
+      "nativeZoneFootprintWidth": 72
+    },
+    {
+      "name": "bypass-667",
+      "width": 667,
+      "height": 375,
+      "DPR": 2,
+      "CPU": 4,
+      "road": "绕行铺路",
+      "finalFunds": 840,
+      "p95Ms": 49.900000000001455,
+      "mainThreadBusyPct": 37.26376012529351,
+      "budgetPassed": true,
+      "pageErrors": [],
+      "flowPassed": true,
+      "originalCityPreserved": true,
+      "pausedTimerPassed": true,
+      "simulatedHiddenTimerPassed": true,
+      "restorePassed": true,
+      "claimOncePassed": true,
+      "doubleClickClaimPassed": true,
+      "quotaRollbackPassed": "not repeated",
+      "nativeZoneFootprintWidth": 72
+    },
+    {
+      "corruptSaveBlocked": true,
+      "corruptSavePreserved": true
+    }
+  ]
+}

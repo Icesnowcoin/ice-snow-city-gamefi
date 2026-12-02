@@ -5,7 +5,7 @@ import { loadPersistedMicropolisCity, persistSerializedMicropolisCity, saveMicro
 import { createCityFrameLoop } from '@/game/micropolis/cityFrameLoop';
 import { initializeStarterTown } from '@/game/micropolis/micropolisStarterTown';
 import MicropolisCityScene from './MicropolisCityScene';
-
+import { DEFAULT_CITY_ZOOM } from '@/game/micropolis/cityViewport';
 const lifecycle = vi.hoisted(() => ({
   stateUpdate: vi.fn(),
   invalidate: vi.fn(),
@@ -288,11 +288,11 @@ describe('MicropolisCityScene playable controls', () => {
     mountScene();
     await settle();
     const canvas = screen.getByLabelText('可拖拽的城市网格地图');
-    expect(canvas).toHaveAttribute('data-viewport-zoom', '1.25');
+    expect(canvas).toHaveAttribute('data-viewport-zoom', String(DEFAULT_CITY_ZOOM));
     fireEvent.click(screen.getByRole('button', { name: '放大地图' }));
-    expect(canvas).toHaveAttribute('data-viewport-zoom', '1.5');
+    expect(canvas).toHaveAttribute('data-viewport-zoom', String(DEFAULT_CITY_ZOOM + .25));
     fireEvent.click(screen.getByRole('button', { name: '恢复街区视角' }));
-    expect(canvas).toHaveAttribute('data-viewport-zoom', '1.25');
+    expect(canvas).toHaveAttribute('data-viewport-zoom', String(DEFAULT_CITY_ZOOM));
     expect(created.applyTool).not.toHaveBeenCalled();
     expect(created.spendFunds).not.toHaveBeenCalled();
   });
@@ -304,8 +304,8 @@ describe('MicropolisCityScene playable controls', () => {
     Object.defineProperty(canvas, 'setPointerCapture', { configurable: true, value: vi.fn() });
     fireEvent.click(screen.getByRole('button', { name: '放大地图' }));
     fireEvent.click(screen.getByRole('button', { name: '道路$10' }));
-    const x = bounds.width / 2 + 1.5 * 16 * 1.5;
-    const y = bounds.height / 2 + .5 * 16 * 1.5;
+    const x = bounds.width / 2 + 1.5 * 16 * (DEFAULT_CITY_ZOOM + .25);
+    const y = bounds.height / 2 + .5 * 16 * (DEFAULT_CITY_ZOOM + .25);
     pointer(canvas, 'pointerdown', x, y);
     pointer(canvas, 'pointerup', x, y);
     expect(created.applyTool).toHaveBeenCalledExactlyOnceWith('road', 61, 50);

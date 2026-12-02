@@ -3,6 +3,8 @@ import {
   type WinterBounds,
   type WinterCitySession,
 } from './winterCityRenderer';
+import { getWinterArtImage } from './winterCityArtAssets';
+import { winterBuildingArt, winterHouseArt, type WinterArtPlacement } from './winterArtLayout';
 
 export type WinterWindowLight = { x: number; y: number; width: number; height: number };
 
@@ -48,12 +50,16 @@ export function collectWinterWindowLights(session: WinterCitySession, bounds?: W
       // Only actual HOUSE 249–260 inside an intact FREEZ. A house's own flags do
       // not indicate power; its ZONEBIT centre is the native power authority.
       for (const house of building.houses) {
+        const art = winterHouseArt(house.tile);
+        if (art && getWinterArtImage(art.asset)) continue;
         // houseSprite is blitted at (-3,-10); its door covers the first pane.
         appendWindows(lights, house.x - 3 / TILE_PIXELS, house.y - 10 / TILE_PIXELS,
           [4, 15, 9 + house.tile % 2, 7, 4.1], { skipFirst: true });
       }
       continue;
     }
+    const art = winterBuildingArt(building);
+    if (art.length && art.every(item => getWinterArtImage(item.asset))) continue;
     // buildingSprite's padding/translation cancel, so boxes are footprint-local.
     const add = (box: WindowBox, clip?: WindowClip) => appendWindows(lights, building.x, building.y, box, clip);
     const stage = building.stage;
@@ -90,6 +96,31 @@ export function collectWinterWindowLights(session: WinterCitySession, bounds?: W
       // Unsupported native specials are atlas-backed, never invented lights.
       default:
         break;
+    }
+  }
+  return lights;
+}
+
+export type WinterArtLight = WinterWindowLight & { image: HTMLImageElement };
+
+/** Exact same-pixel glass masks, not old procedural rectangles over new roofs. */
+export function collectWinterArtLights(session: WinterCitySession, bounds?: WinterBounds): WinterArtLight[] {
+  if (session.fallback) return [];
+  const lights: WinterArtLight[] = [];
+  const append = (x: number, y: number, art: WinterArtPlacement) => {
+    const image = getWinterArtImage(art.asset, 'lights');
+    if (getWinterArtImage(art.asset) && image) lights.push({ image, x: x + art.left / 16, y: y + art.top / 16, width: art.width / 16, height: art.height / 16 });
+  };
+  for (const building of collectWinterBuildings(session.mapData, session.width, session.height, bounds)) {
+    if (!building.custom || !(session.mapData[building.centerX * session.height + building.centerY] & POWER_BIT)) continue;
+    if (building.stage === 0) {
+      for (const house of building.houses) {
+        const art = winterHouseArt(house.tile);
+        if (art) append(house.x, house.y, art);
+      }
+    } else {
+      const art = winterBuildingArt(building);
+      if (art.every(item => getWinterArtImage(item.asset))) art.forEach(item => append(building.x, building.y, item));
     }
   }
   return lights;
