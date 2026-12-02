@@ -1,4 +1,5 @@
 import initModule from './micropolisengine.js';
+import { MICROPOLIS_EMBEDDED_MANIFEST } from './micropolisEmbeddedManifest';
 import { calculateCityUtilityStats, REAL_MICROPOLIS_TILES } from './cityUtilityModel';
 import { isBuildingConnected, type NetworkState } from './utilityNetwork';
 import { captureMicropolisCity, parseMicropolisCity, restoreMicropolisCity } from './micropolisCitySave';
@@ -95,7 +96,12 @@ export function validateMicropolisAssetManifest(value: unknown): MicropolisAsset
 
 async function loadMicropolisAssetManifest(): Promise<MicropolisAssetManifest> {
   const response = await fetchMicropolisWithTimeout(MICROPOLIS_MANIFEST_URL, { cache: 'no-store' }, 'manifest');
-  if (!response.ok) throw new Error(`manifest.json 请求失败（HTTP ${response.status}）`);
+  if (response.status === 429) {
+    // Trusted metadata from the SAME JS release, never unvalidated/old cache metadata.
+    // WASM/data still MUST match its pinned bytes/hash and pass native initialization.
+    return validateMicropolisAssetManifest(MICROPOLIS_EMBEDDED_MANIFEST);
+  }
+  if (!response.ok) throw new MicropolisResourceHttpError('manifest.json', response);
   return validateMicropolisAssetManifest(await withMicropolisHardTimeout(response.json(), MICROPOLIS_HARD_TIMEOUTS.manifest, 'manifest:json'));
 }
 
@@ -136,7 +142,7 @@ async function readMicropolisAsset(name: string, expected: { bytes: number; sha2
     } catch { /* 缓存读取失败时继续回源 */ }
   }
   const response = await fetchMicropolisWithTimeout(url, { cache: 'no-store' }, `${name}:network`);
-  if (!response.ok) throw new Error(`${name} 请求失败（HTTP ${response.status}）`);
+  if (!response.ok) throw new MicropolisResourceHttpError(name, response);
   const bytes = await withMicropolisHardTimeout(response.arrayBuffer(), MICROPOLIS_HARD_TIMEOUTS.asset, `${name}:network-bytes`);
   if (bytes.byteLength === 0) throw new Error(`${name} 为空文件`);
   const digest = await withMicropolisHardTimeout(sha256Hex(bytes), MICROPOLIS_HARD_TIMEOUTS.asset, `${name}:network-hash`);
@@ -206,8 +212,37 @@ export class MicropolisInitializationError extends Error {
 export type MicropolisBrowserPreflight = { wasmBytes: number; dataBytes: number; source: AssetSource };
 export const MICROPOLIS_WASM_MAX_RETRIES = 3;
 const MICROPOLIS_WASM_MAX_ATTEMPTS = MICROPOLIS_WASM_MAX_RETRIES + 1;
-const waitForWasmRetry = (attempt: number) => new Promise<void>((resolve) => {
-  window.setTimeout(resolve, Math.min(1600, 250 * 2 ** (attempt - 1)));
+/** Retry-After accepts seconds or an HTTP date. Invalid/missing 429 hints wait one minute. */
+export function parseMicropolisRetryAfter(value: string | null | undefined, nowMs = Date.now()): number {
+  if (!value?.trim()) return 60_000;
+  const hint = value.trim();
+  if (/^\d+(?:\.\d+)?$/.test(hint)) {
+    const seconds = Number(hint);
+    return Number.isFinite(seconds) ? Math.max(1000, Math.ceil(seconds * 1000)) : 60_000;
+  }
+  const date = /[a-z]{3}/i.test(hint) ? Date.parse(hint) : NaN;
+  return Number.isFinite(date) ? Math.max(1000, date - nowMs) : 60_000;
+}
+export class MicropolisResourceHttpError extends Error {
+  readonly status: number;
+  readonly retryAfterMs: number;
+  constructor(name: string, response: Response) {
+    const retryAfterMs = response.status === 429 ? parseMicropolisRetryAfter(response.headers?.get?.('retry-after')) : 0;
+    super(`${name} 请求失败（HTTP ${response.status}）${retryAfterMs ? `；资源服务限流，需等待 ${Math.ceil(retryAfterMs / 1000)} 秒` : ''}`);
+    this.name = 'MicropolisResourceHttpError';
+    this.status = response.status;
+    this.retryAfterMs = retryAfterMs;
+  }
+}
+const waitForWasmRetry = (attempt: number, error: unknown, onCooldown?: (remainingMs: number) => void) => new Promise<void>((resolve) => {
+  const delay = error instanceof MicropolisResourceHttpError && error.status === 429
+    ? error.retryAfterMs : Math.min(1600, 250 * 2 ** (attempt - 1));
+  if (onCooldown && delay >= 1000) {
+    const deadline = Date.now() + delay;
+    onCooldown(delay);
+    const interval = window.setInterval(() => onCooldown(Math.max(0, deadline - Date.now())), 1000);
+    window.setTimeout(() => { window.clearInterval(interval); onCooldown(0); resolve(); }, delay);
+  } else window.setTimeout(resolve, delay);
 });
 
 /** Browser hard gate: invalid assets must reach the UI, never fallback. */
@@ -227,9 +262,11 @@ export async function validateMicropolisBrowserAssets(): Promise<MicropolisBrows
   }
 }
 
-export async function createMicropolisBrowserSession(onAttempt?: (attempt: number, total: number, assets?: MicropolisBrowserPreflight) => void): Promise<MicropolisSession> {
+export async function createMicropolisBrowserSession(onAttempt?: (attempt: number, total: number, assets?: MicropolisBrowserPreflight) => void, onCooldown?: (remainingMs: number) => void): Promise<MicropolisSession> {
   let lastError: unknown;
+  let attempts = 0;
   for (let attempt = 1; attempt <= MICROPOLIS_WASM_MAX_ATTEMPTS; attempt += 1) {
+    attempts = attempt;
     onAttempt?.(attempt, MICROPOLIS_WASM_MAX_ATTEMPTS);
     try {
       const assets = await withMicropolisHardTimeout(
@@ -242,11 +279,13 @@ export async function createMicropolisBrowserSession(onAttempt?: (attempt: numbe
     } catch (error) {
       lastError = error;
       if (attempt === MICROPOLIS_WASM_MAX_ATTEMPTS) break;
-      await waitForWasmRetry(attempt);
+      // Never hammer a server asking for a cooldown longer than our one-minute automatic window.
+      if (error instanceof MicropolisResourceHttpError && error.status === 429 && error.retryAfterMs > 60_000) break;
+      await waitForWasmRetry(attempt, error, error instanceof MicropolisResourceHttpError && error.status === 429 ? onCooldown : undefined);
     }
   }
   const detail = lastError instanceof Error ? lastError.message : String(lastError);
-  throw new MicropolisInitializationError('wasm-retry-exhausted', `连续 ${MICROPOLIS_WASM_MAX_ATTEMPTS} 次尝试均失败：${detail}`);
+  throw new MicropolisInitializationError('wasm-retry-exhausted', `已尝试 ${attempts} 次仍无法加载：${detail}`);
 }
 
 export type MicropolisTool = 'query' | 'bulldoze' | 'road' | 'rail' | 'residential' | 'commercial' | 'industrial' | 'park' | 'police' | 'fire' | 'coal' | 'waterPump' | 'powerLine' | 'waterPipe';

@@ -122,3 +122,18 @@
 @keyframes isc-micropolis-enter { from { opacity: 0; transform: translateY(.3rem); } to { opacity: 1; transform: translateY(0); } }
 @keyframes isc-micropolis-loading-pulse { 50% { opacity: .6; } }
 @keyframes isc-micropolis-loading-progress { from { transform: translateX(-140%); } to { transform: translateX(330%); } }
+
+/* A blocking engine error owns the screen; construction UI must not hide retry/log actions. */
+.isc-micropolis-city.is-blocked .isc-micropolis-city__toolbar,
+.isc-micropolis-city.is-blocked .isc-micropolis-city__topbar,
+.isc-micropolis-city.is-blocked .isc-micropolis-city__stats,
+.isc-micropolis-city.is-blocked .isc-micropolis-city__finance-toggle,
+.isc-micropolis-city.is-blocked .isc-micropolis-city__viewport-controls,
+.isc-micropolis-city.is-blocked .isc-micropolis-city__utility-hud,
+.isc-micropolis-city.is-blocked .isc-micropolis-city__economy,
+.isc-micropolis-city.is-blocked .isc-micropolis-city__construction,
+.isc-micropolis-city.is-blocked .isc-micropolis-city__phase,
+.isc-micropolis-city.is-blocked .isc-micropolis-city__feedback,
+.isc-micropolis-city.is-blocked .first-store-objective,
+.isc-micropolis-city.is-blocked .first-store-actions { display: none; }
+.isc-micropolis-city__blocked { overflow-y: auto; }

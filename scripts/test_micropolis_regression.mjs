@@ -6,6 +6,10 @@ const steps = [
   {
     name: 'Micropolis bridge regression tests',
     args: ['exec', 'vitest', 'run',
+      'client/src/game/micropolis/micropolisHttpRecovery.test.ts',
+      'server/_core/rateLimiter.test.ts',
+      'server/_core/rateLimiter.middleware.test.ts',
+      'server/_core/gameAssetRateLimit.test.ts',
       'client/src/game/micropolis/firstStoreLevel.test.ts',
       'client/src/game/micropolis/firstStoreLevel.boundaries.test.ts',
       'client/src/game/micropolis/micropolisBridge.test.ts',

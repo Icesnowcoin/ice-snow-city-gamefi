@@ -1,6 +1,6 @@
 import express, { type RequestHandler } from "express";
 import { createServer } from "node:http";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   createApiRateLimiter,
   createGlobalRateLimiter,
@@ -16,6 +16,7 @@ async function requestThroughLimiter(
   path: string,
   headers: Record<string, string> = {},
   userId?: string,
+  mountPath = "/",
 ) {
   const app = express();
   if (userId) {
@@ -24,7 +25,7 @@ async function requestThroughLimiter(
       next();
     });
   }
-  app.use(middleware);
+  app.use(mountPath, middleware);
   app.use((_req, res) => res.status(200).send("ok"));
   const server = createServer(app);
 
@@ -36,13 +37,20 @@ async function requestThroughLimiter(
   }
 
   try {
-    return await fetch(`http://127.0.0.1:${address.port}${path}`, { headers });
+    const response = await fetch(`http://127.0.0.1:${address.port}${path}`, { headers });
+    await response.text();
+    return response;
   } finally {
+    server.closeAllConnections();
     await new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
   }
 }
 
 describe("rate limiter Express middleware paths", () => {
+  beforeEach(() => {
+    delete process.env.REDIS_URL;
+  });
+
   afterEach(() => {
     if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = originalNodeEnv;
@@ -55,7 +63,7 @@ describe("rate limiter Express middleware paths", () => {
     const response = await requestThroughLimiter(createGlobalRateLimiter(), "/game");
 
     expect(response.status).toBe(200);
-    expect(response.headers.get("ratelimit")).toBeNull();
+    expect(response.headers.get("ratelimit-limit")).toBeNull();
   });
 
   it("emits production global rate-limit headers", async () => {
@@ -76,13 +84,36 @@ describe("rate limiter Express middleware paths", () => {
     expect(ordinary.headers.get("ratelimit-limit")).toBe("100");
   });
 
+  it("preserves API/sensitive limits and health skips under the actual /api/ mount", async () => {
+    process.env.NODE_ENV = "production";
+    const middleware = await createApiRateLimiter();
+    const sensitive = await requestThroughLimiter(middleware, "/api/admin/settings.js", {}, undefined, "/api/");
+    const assetSuffix = await requestThroughLimiter(middleware, "/api/assets/index.js", {}, undefined, "/api/");
+    const health = await requestThroughLimiter(middleware, "/api/health", {}, undefined, "/api/");
+
+    expect(sensitive.headers.get("ratelimit-limit")).toBe("20");
+    expect(assetSuffix.headers.get("ratelimit-limit")).toBe("100");
+    expect(health.headers.get("ratelimit-limit")).toBeNull();
+  });
+
+  it("does not mistake mount-relative API asset paths for game resources", async () => {
+    process.env.NODE_ENV = "production";
+    for (const middleware of [await createIpRateLimiter(), await createUserRateLimiter()]) {
+      const mountedApi = await requestThroughLimiter(middleware, "/api/assets/index.js", {}, undefined, "/api/");
+      const mountedAsset = await requestThroughLimiter(middleware, "/assets/index.js", {}, undefined, "/assets/");
+
+      expect(mountedApi.headers.get("ratelimit-limit")).not.toBeNull();
+      expect(mountedAsset.headers.get("ratelimit-limit")).toBeNull();
+    }
+  });
+
   it("skips OAuth callback but limits ordinary user requests", async () => {
     process.env.NODE_ENV = "production";
     const middleware = await createUserRateLimiter();
     const callback = await requestThroughLimiter(middleware, "/api/oauth/callback");
     const ordinary = await requestThroughLimiter(middleware, "/api/trpc/profile", {}, "user-42");
 
-    expect(callback.headers.get("ratelimit")).toBeNull();
+    expect(callback.headers.get("ratelimit-limit")).toBeNull();
     expect(ordinary.headers.get("ratelimit-limit")).toBe("200");
   });
 
@@ -94,7 +125,7 @@ describe("rate limiter Express middleware paths", () => {
     const ordinary = await requestThroughLimiter(middleware, "/api/trpc/profile");
 
     expect(health.status).toBe(200);
-    expect(health.headers.get("ratelimit")).toBeNull();
+    expect(health.headers.get("ratelimit-limit")).toBeNull();
     expect(ordinary.headers.get("ratelimit-limit")).toBe("300");
   });
 });

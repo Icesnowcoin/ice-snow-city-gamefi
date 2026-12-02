@@ -1,0 +1,48 @@
+{
+  "testedAt": "2026-12-02T12:50:36.531Z",
+  "environment": "Actual NODE_ENV=production dist/index.js server; Chromium mobile emulation, not real phones",
+  "results": [
+    {
+      "completeProductionServer": true,
+      "sequentialLocalAssetRequests": 312,
+      "finalStatus": 200,
+      "assetRateLimit": "1000"
+    },
+    {
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "DPR": 2,
+      "manifest429NativeRepair": true,
+      "nativeFunds": 490,
+      "nativePowered": true,
+      "binary429DelayMs": 2018,
+      "countdownVisible": true,
+      "long429Requests": 1,
+      "originalSaveNotOverwritten": true,
+      "buttons44pxUnobstructed": true,
+      "clipboardClickPassed": true,
+      "manualRetryRestoresSameCity": true,
+      "pageErrors": []
+    },
+    {
+      "viewport": {
+        "width": 667,
+        "height": 375
+      },
+      "DPR": 2,
+      "manifest429NativeRepair": true,
+      "nativeFunds": 490,
+      "nativePowered": true,
+      "binary429DelayMs": 2018,
+      "countdownVisible": true,
+      "long429Requests": 1,
+      "originalSaveNotOverwritten": true,
+      "buttons44pxUnobstructed": true,
+      "clipboardClickPassed": true,
+      "manualRetryRestoresSameCity": true,
+      "pageErrors": []
+    }
+  ]
+}

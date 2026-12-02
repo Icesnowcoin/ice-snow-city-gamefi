@@ -342,6 +342,10 @@ export default function MicropolisCityScene({ firstStore = false, gameTime, city
       setLoadStage(attempt === 1 ? 'browser-preflight' : `wasm-retry-${attempt - 1}`);
       setFeedback(`正在校验真实 WASM…第 ${attempt}/${total} 次尝试`);
       if (assets) setAssetLoadInfo({ source: assets.source, wasmBytes: assets.wasmBytes, dataBytes: assets.dataBytes });
+    }, (remainingMs) => {
+      if (disposed || remainingMs <= 0) return;
+      setLoadStage('resource-rate-limit');
+      setFeedback(`资源服务限流，${Math.ceil(remainingMs / 1000)} 秒后自动重试；没有重置城市。`);
     }).then(async (created) => {
       try {
         if (disposed) { created.dispose(); return; }
@@ -701,7 +705,7 @@ export default function MicropolisCityScene({ firstStore = false, gameTime, city
   const buildTools = [{ id: 'query' as MicropolisTool, label: '查看', cost: 0 }, ...MICROPOLIS_TOOLS.filter(item => item.id !== 'waterPump' && item.id !== 'waterPipe')];
   const previewPixels = TILE_SIZE * viewport.zoom;
 
-  return <section className={`isc-micropolis-city${firstStore ? ' is-first-store' : ''}`} aria-label="MicropolisCore 网格城市模拟" data-renderer="winter-city">
+  return <section className={`isc-micropolis-city${firstStore ? ' is-first-store' : ''}${isBlocked ? ' is-blocked' : ''}`} aria-label="MicropolisCore 网格城市模拟" data-renderer="winter-city">
     {firstStore && <FirstStoreObjective quest={quest} funds={snapshot?.funds ?? 500} paused={paused} onPause={togglePause} onExit={() => { const active = sessionRef.current; if (!active || saveLevelNow(active)) window.location.assign('/game'); }} />}
     <div className="isc-micropolis-city__topbar">
       <div><span className="isc-micropolis-city__eyebrow">城市经营</span><h1>冰雪城市</h1></div>
@@ -757,7 +761,7 @@ export default function MicropolisCityScene({ firstStore = false, gameTime, city
         </>}
       </div>
       <span className="isc-micropolis-city__phase" aria-label={`当前时段：${dayPhase}`}>{dayPhase}</span>
-      {isLoading && <div className="isc-micropolis-city__loading" role="status" aria-live="polite"><span className="isc-micropolis-city__loading-mark" aria-hidden="true"><House /></span><strong>正在铺开城市街区</strong><span>加载道路、住宅与公共设施…</span><div className="isc-micropolis-city__asset-progress" aria-label="WASM 资源加载信息"><span>来源：<b>{sourceLabel(assetLoadInfo.source)}</b></span><span>WASM：<b>{formatBytes(assetLoadInfo.wasmBytes)}</b></span><span>数据包：<b>{formatBytes(assetLoadInfo.dataBytes)}</b></span><span>合计：<b>{formatBytes((assetLoadInfo.wasmBytes ?? 0) + (assetLoadInfo.dataBytes ?? 0))}</b></span></div><i aria-hidden="true" /></div>}
+      {isLoading && <div className="isc-micropolis-city__loading" role="status" aria-live="polite"><span className="isc-micropolis-city__loading-mark" aria-hidden="true"><House /></span><strong>正在铺开城市街区</strong><span>{loadStage === 'resource-rate-limit' ? feedback : '加载道路、住宅与公共设施…'}</span><div className="isc-micropolis-city__asset-progress" aria-label="WASM 资源加载信息"><span>来源：<b>{sourceLabel(assetLoadInfo.source)}</b></span><span>WASM：<b>{formatBytes(assetLoadInfo.wasmBytes)}</b></span><span>数据包：<b>{formatBytes(assetLoadInfo.dataBytes)}</b></span><span>合计：<b>{formatBytes((assetLoadInfo.wasmBytes ?? 0) + (assetLoadInfo.dataBytes ?? 0))}</b></span></div><i aria-hidden="true" /></div>}
       <div className="isc-micropolis-city__hint">单指拖拽 · 查看地块 · 规划后确认建设</div>
     </div>
     {firstStore && session && <FirstStoreActions quest={quest} plan={levelPlan} funds={snapshot?.funds ?? 0} paused={paused} onPlan={chooseLevelPlan} onConfirm={confirmLevelPlan} onCancel={() => { setLevelPlan(null); setFeedback('已取消施工，没有扣款或改变地图。'); }} onClaim={claimLevel} onContinue={continueLevel} />}

@@ -35,4 +35,12 @@ describe('Micropolis map-first mobile layout', () => {
     expect(stylesheet).toMatch(/\.isc-micropolis-city__day-night[^\n]*mix-blend-mode: multiply/);
     expect(stylesheet).toMatch(/\.isc-micropolis-city__lighting-canvas[^\n]*mix-blend-mode: screen/);
   });
+  it('gives blocking errors sole ownership of the map, without fake default funds or overlapping tools', () => {
+    const blocked = stylesheet.slice(stylesheet.indexOf('/* A blocking engine error'));
+    expect(blocked).toContain('.isc-micropolis-city.is-blocked .isc-micropolis-city__toolbar');
+    expect(blocked).toContain('.isc-micropolis-city.is-blocked .first-store-objective');
+    expect(blocked).toContain('.isc-micropolis-city.is-blocked .first-store-actions { display: none; }');
+    expect(blocked).toContain('.isc-micropolis-city__blocked { overflow-y: auto; }');
+    expect(stylesheet).toMatch(/\.isc-micropolis-city__blocked-actions button[^\n]*min-height: 44px/);
+  });
 });

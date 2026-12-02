@@ -3,8 +3,8 @@
  * 
  * Implements multi-level rate limiting:
  * - Global rate limit: 1000 requests/second
- * - IP-based rate limit: 100 requests/minute
- * - User-based rate limit: 50 requests/minute
+ * - IP-based rate limit: 300 requests/minute
+ * - User-based rate limit: 200 requests/minute
  * 
  * Uses Redis for distributed rate limiting across multiple instances.
  */
@@ -19,12 +19,46 @@ import type { Request, Response } from 'express';
 let redisClient: ReturnType<typeof createClient> | null | undefined;
 
 /**
- * Development preview pages can issue many asset/HMR requests while a scene is
- * loading. Never weaken production limits; only the local development server
- * bypasses application-level limiters to avoid false 429 blank screens.
+ * Preserve the development-preview and health-check bypass for every layer.
+ * Production game resources are handled separately, only by IP/user limiters.
  */
 export function shouldSkipDevelopmentRateLimit(req: Request): boolean {
   return process.env.NODE_ENV === 'development' || req.path === '/health' || req.path === '/api/health';
+}
+
+const GAME_ENTRY_PATHS = new Set(['/', '/game', '/game/first-store', '/opening', '/dashboard']);
+const MICROPOLIS_ASSET_EXTENSION = /\.(?:js|wasm|data|json|png|md|txt)$/i;
+const VITE_ASSET_EXTENSION = /\.(?:js|mjs|css|map|wasm|png|jpe?g|gif|webp|avif|svg|ico|woff2?|ttf|otf|mp3|ogg|wav|mp4|webm|glb|gltf|ktx2)$/i;
+
+/**
+ * A narrow, read-only game resource allowlist, not a generic extension bypass.
+ * Express strips mount prefixes from req.path (e.g. /api/assets/foo.js becomes
+ * /assets/foo.js), so inspect the full originalUrl without URL normalization.
+ * Reject encoded/ambiguous paths, dot segments, hidden files and backslashes
+ * rather than decoding or resolving them into an allowlisted static path.
+ */
+export function isReadOnlyGameResource(req: Request): boolean {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return false;
+
+  const path = (req.originalUrl || `${req.baseUrl || ''}${req.path || ''}`).split('?')[0];
+  if (GAME_ENTRY_PATHS.has(path) || path === '/__manus__/version.json') return true;
+
+  const segments = path.split('/');
+  const directory = segments[1];
+  if (segments[0] !== '' || segments.length < 3 || (directory !== 'micropolis' && directory !== 'assets')) {
+    return false;
+  }
+  if (!segments.slice(2).every(segment => /^[A-Za-z0-9_-][A-Za-z0-9_.-]*$/.test(segment))) {
+    return false;
+  }
+
+  const extension = directory === 'micropolis' ? MICROPOLIS_ASSET_EXTENSION : VITE_ASSET_EXTENSION;
+  return extension.test(segments[segments.length - 1]);
+}
+
+/** Only IP/user budgets exclude game loading; global/API protection stays on. */
+export function shouldSkipClientRateLimit(req: Request): boolean {
+  return shouldSkipDevelopmentRateLimit(req) || isReadOnlyGameResource(req);
 }
 
 export function getClientIp(req: Request): string {
@@ -88,7 +122,7 @@ export function createGlobalRateLimiter() {
 }
 
 /**
- * IP-based rate limiter (100 requests/minute)
+ * IP-based rate limiter (300 requests/minute)
  */
 export async function createIpRateLimiter() {
   let client = null;
@@ -115,12 +149,12 @@ export async function createIpRateLimiter() {
     standardHeaders: true,
     legacyHeaders: false,
     keyGenerator: getClientIp,
-    skip: (req: Request) => shouldSkipDevelopmentRateLimit(req),
+    skip: (req: Request) => shouldSkipClientRateLimit(req),
   });
 }
 
 /**
- * User-based rate limiter (50 requests/minute)
+ * User-based rate limiter (200 requests/minute)
  */
 export async function createUserRateLimiter() {
   let client = null;
@@ -153,7 +187,7 @@ export async function createUserRateLimiter() {
       }
       return getClientIp(req);
     },
-    skip: (req: Request) => shouldSkipDevelopmentRateLimit(req) || req.path === '/api/oauth/callback',
+    skip: (req: Request) => shouldSkipClientRateLimit(req) || req.path === '/api/oauth/callback',
   });
 }
 
