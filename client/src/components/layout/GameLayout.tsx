@@ -57,7 +57,7 @@ export default function GameLayout({ children }: GameLayoutProps) {
     if (typeof window === "undefined") return false;
     return new URLSearchParams(window.location.search).get("perf") === "1";
   });
-  const immersiveGameRoute = location === "/" || location === "/game" || location === "/world";
+  const immersiveGameRoute = location === "/" || location === "/game" || location === "/game/first-store" || location === "/world";
 
   // Load wallet connection on mount
   React.useEffect(() => {{
@@ -71,7 +71,6 @@ export default function GameLayout({ children }: GameLayoutProps) {
 
   const navigationItems = [
     { label: "Game Hub", icon: Gamepad2, path: "/" },
-    { label: t("nav.dashboard") || "Dashboard", icon: Home, path: "/dashboard" },
     { label: t("nav.gameWorld") || "Game World", icon: Gamepad2, path: "/world" },
     { label: t("nav.npc") || "NPC", icon: Users, path: "/npc" },
     { label: t("nav.tasks") || "Tasks", icon: Briefcase, path: "/tasks" },

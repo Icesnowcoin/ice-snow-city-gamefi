@@ -25,6 +25,7 @@ import { SplashScreen } from "./components/SplashScreen";
 import ReferralAttributionBridge from "./components/social/ReferralAttributionBridge";
 
 // Lazy-loaded game pages
+const FirstStorePage = lazy(() => import('./pages/FirstStorePage'));
 const GameHub = lazy(() => import("./components/game/GameHub"));
 const PlayerProfile = lazy(() => import("./pages/PlayerProfile"));
 const WalletPage = lazy(() => import("./pages/WalletPage"));
@@ -146,9 +147,13 @@ function AIBaselineDashboardShell() {
   );
 }
 
+function FirstStoreShell() {
+  return <GameLayout><Suspense fallback={<PageLoader />}><FirstStorePage /></Suspense></GameLayout>;
+}
 function Router() {
   return (
     <Switch>
+      <Route path={/^\/game\/first-store\/?$/} component={FirstStoreShell} />
       <Route path={/^\/asset-readiness\/?$/} component={AssetReadinessShell} />
       <Route path="/admin/ai-baseline" component={AIBaselineDashboardShell} />
       <Route path="/admin/*" nest component={AdminRouter} />

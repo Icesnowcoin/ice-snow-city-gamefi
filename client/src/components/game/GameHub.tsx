@@ -1,3 +1,4 @@
+import '@/first-store.css';
 import { useEffect, useRef, useState } from 'react';
 import { Clock, Coins } from 'lucide-react';
 import CoreResourceCyclePanel from './CoreResourceCyclePanel';
@@ -235,6 +236,7 @@ export function GameHub() {
     <div className="game-hub-mobile" data-view="scenes" data-play-mode="city-simulation">
       <header className="isc-game-header">
         <strong>Ice Snow City</strong>
+        <a href="/game/first-store" className="first-store-entry">首关 · 第一家店开张</a>
         <span className="isc-game-header__time" aria-label={`城市时间 ${displayTime}`}><Clock aria-hidden="true" />{displayTime}</span>
         <span className="isc-game-header__funds" data-testid="isc-balance" aria-label={`ISC 余额 ${iscBalance}`}><Coins aria-hidden="true" />ISC {iscBalance.toLocaleString()}</span>
       </header>

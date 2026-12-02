@@ -1,0 +1,26 @@
+{
+  "testedAt": "2026-12-02T12:03:45.052Z",
+  "environment": "Chromium touch emulation, NOT a real phone",
+  "results": [
+    {
+      "width": 844,
+      "height": 390,
+      "DPR": 2,
+      "singleFingerDragPassed": true,
+      "mapGapTouchPreviewPassed": true,
+      "cancelNoCostPassed": true,
+      "stalePageCannotOverwrite": true,
+      "pageErrors": []
+    },
+    {
+      "width": 667,
+      "height": 375,
+      "DPR": 2,
+      "singleFingerDragPassed": true,
+      "mapGapTouchPreviewPassed": true,
+      "cancelNoCostPassed": true,
+      "stalePageCannotOverwrite": true,
+      "pageErrors": []
+    }
+  ]
+}

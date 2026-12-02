@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Search, Route, House, Store, Factory, Trees, Shield, Flame, PlugZap, Waves, Cable, Pickaxe, Coins, X } from 'lucide-react';
 import { inspectCityTile, needsConstructionConfirmation, previewCityConstruction, type ConstructionPreview } from '@/game/micropolis/cityConstruction';
+import { buildFirstStoreTemplate, FIRST_STORE, FIRST_STORE_SAVE_KEY, initialQuest, evaluateQuest, stageOf, advancePrepare, claimBounty, parseLevel, serializeLevel, levelAllowsTool, refreshFirstStorePower, isShopPowered, isRoadConnected, type QuestState } from '@/game/micropolis/firstStoreLevel';
+import { FirstStoreObjective, FirstStoreMapHints, FirstStoreActions, LEVEL_PLANS, type LevelPlan, type PlanId } from './FirstStoreOverlay';
 import { initializeStarterTown } from '@/game/micropolis/micropolisStarterTown';
 import { classifyWinterTile, drawWinterCity, winterVisibleBounds } from '@/game/micropolis/winterCityRenderer';
 import { collectWinterWindowLights } from '@/game/micropolis/winterCityLighting';
@@ -21,6 +23,7 @@ const TILE_MASK = 0x03ff;
 type Viewport = CityViewport;
 type Point = { x: number; y: number };
 type MicropolisCitySceneProps = {
+  firstStore?: boolean;
   gameTime: number;
   cityFunds: number;
   iscBalance: number;
@@ -208,7 +211,37 @@ function sourceLabel(source: MicropolisBrowserPreflight['source'] | 'loading') {
   return '检测中';
 }
 
-export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, pendingIsc = 0, onCollectIsc, paused: controlledPaused, onPauseChange, onInjectIsc, onFundsSnapshot }: MicropolisCitySceneProps) {
+export default function MicropolisCityScene({ firstStore = false, gameTime, cityFunds, iscBalance, pendingIsc = 0, onCollectIsc, paused: controlledPaused, onPauseChange, onInjectIsc, onFundsSnapshot }: MicropolisCitySceneProps) {
+  const questRef = useRef<QuestState>(initialQuest());
+  const levelTimeRef = useRef(2160);
+  const [quest, setQuest] = useState<QuestState>(questRef.current);
+  const [levelTime, setLevelTime] = useState(2160);
+  const [levelPlan, setLevelPlan] = useState<LevelPlan | null>(null);
+  const [levelSaveError, setLevelSaveError] = useState<string | null>(null);
+  const levelSaveErrorRef = useRef(false);
+  const lastStoredLevelRef = useRef<string | null>(null);
+  const [levelConflict, setLevelConflict] = useState(false);
+  const updateQuest = useCallback((next: QuestState) => { questRef.current = next; setQuest(next); }, []);
+  const saveLevelNow = useCallback((active: MicropolisSession) => {
+    try {
+      if (window.localStorage.getItem(FIRST_STORE_SAVE_KEY) !== lastStoredLevelRef.current) {
+        setLevelConflict(true);
+        throw new Error('另一页面已更新这份首关。请重新加载最新存档，避免覆盖进度。');
+      }
+      const serialized = serializeLevel(active, questRef.current, levelTimeRef.current);
+      window.localStorage.setItem(FIRST_STORE_SAVE_KEY, serialized);
+      lastStoredLevelRef.current = serialized;
+      levelSaveErrorRef.current = false;
+      setLevelSaveError(null);
+      setSaveStatus('关卡已保存 · 原城市未覆盖');
+      return true;
+    } catch (error) {
+      levelSaveErrorRef.current = true;
+      setLevelSaveError(error instanceof Error ? error.message : '浏览器存储不可用');
+      setSaveStatus('保存失败，已暂停关卡');
+      return false;
+    }
+  }, []);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const lightingCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const trafficCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -245,9 +278,9 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, p
   const isBlocked = !session && Boolean(loadError);
   const errorLog = loadError ? buildMicropolisErrorLog(loadStage, loadError, isOnline) : '';
   const networkLabel = isOnline ? '在线' : '离线';
-  const nightOpacity = getNightOpacity(gameTime);
-  const dayPhase = getDayPhaseLabel(gameTime);
-  pausedRef.current = paused;
+  const nightOpacity = getNightOpacity(firstStore ? levelTime : gameTime);
+  const dayPhase = getDayPhaseLabel(firstStore ? levelTime : gameTime);
+  pausedRef.current = paused || levelSaveErrorRef.current;
   const animationRef = useRef(false);
   animationRef.current = nightOpacity >= .05 && !paused;
 
@@ -291,11 +324,12 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, p
     if (persistTimerRef.current) window.clearTimeout(persistTimerRef.current);
     persistTimerRef.current = window.setTimeout(() => {
       persistTimerRef.current = null;
+      if (firstStore) { saveLevelNow(active); return; }
       void persistSerializedMicropolisCity(active.saveCitySnapshot()).then((backend) => {
         setSaveStatus(backend === 'indexeddb' ? '已自动保存' : '已保存到浏览器');
       }).catch(() => setSaveStatus('自动保存失败，将继续重试'));
     }, urgent ? 350 : 5000);
-  }, []);
+  }, [firstStore, saveLevelNow]);
 
   useEffect(() => {
     let disposed = false;
@@ -312,19 +346,44 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, p
       try {
         if (disposed) { created.dispose(); return; }
         setLoadStage('restore-save');
-        const persisted = await withMicropolisHardTimeout(loadPersistedMicropolisCity(), MICROPOLIS_HARD_TIMEOUTS.restore, 'restore-save');
-        if (disposed) { created.dispose(); return; }
-        if (persisted) {
-          try {
-            await withMicropolisHardTimeout(Promise.resolve(created.restoreCitySnapshot(JSON.stringify(persisted.save))), MICROPOLIS_HARD_TIMEOUTS.restore, 'restore-city');
-            if (!disposed) setFeedback('已恢复上次城市进度：继续建设你的冰雪城市。');
-          } catch {
-            throw new Error('存档无法恢复，原存档已保留；未重置或覆盖你的城市。');
+        let persisted = false;
+        if (firstStore) {
+          // Read failures and corrupt saves must block, never silently recreate a level.
+          const raw = window.localStorage.getItem(FIRST_STORE_SAVE_KEY);
+          lastStoredLevelRef.current = raw;
+          if (raw !== null) {
+            const saved = parseLevel(raw);
+            await withMicropolisHardTimeout(Promise.resolve(created.restoreCitySnapshot(saved.city)), MICROPOLIS_HARD_TIMEOUTS.restore, 'restore-level');
+            if (disposed) { created.dispose(); return; }
+            updateQuest(evaluateQuest(created, saved.quest));
+            levelTimeRef.current = saved.gameTime ?? 2160;
+            setLevelTime(levelTimeRef.current);
+            persisted = true;
+            setFeedback('已恢复首关地图、资金与委托进度。原有城市存档未改动。');
+          } else {
+            setLoadStage('first-store-template');
+            buildFirstStoreTemplate(created);
+            updateQuest(initialQuest());
+            if (!saveLevelNow(created)) throw new Error('首关无法写入存档，请允许浏览器本地存储后重试');
+            setFeedback('点击描边的电网缺口或底部修复按钮，先预览、再确认施工。');
           }
+          const bounds = canvasRef.current?.getBoundingClientRect();
+          const zoom = bounds ? Math.max(1.5, Math.min(2, bounds.width / (16 * FIRST_STORE.viewCols), bounds.height / (16 * FIRST_STORE.viewRows))) : 1;
+          setViewport({ ...FIRST_STORE.center, zoom });
         } else {
-          setLoadStage('starter-town');
-          const starter = initializeStarterTown(created);
-          if (!disposed) setViewport(current => ({ ...current, ...starter.center }));
+          const saved = await withMicropolisHardTimeout(loadPersistedMicropolisCity(), MICROPOLIS_HARD_TIMEOUTS.restore, 'restore-save');
+          if (disposed) { created.dispose(); return; }
+          persisted = Boolean(saved);
+          if (saved) {
+            try {
+              await withMicropolisHardTimeout(Promise.resolve(created.restoreCitySnapshot(JSON.stringify(saved.save))), MICROPOLIS_HARD_TIMEOUTS.restore, 'restore-city');
+              if (!disposed) setFeedback('已恢复上次城市进度：继续建设你的冰雪城市。');
+            } catch { throw new Error('存档无法恢复，原存档已保留；未重置或覆盖你的城市。'); }
+          } else {
+            setLoadStage('starter-town');
+            const starter = initializeStarterTown(created);
+            if (!disposed) setViewport(current => ({ ...current, ...starter.center }));
+          }
         }
         if (disposed) { created.dispose(); return; }
         const initialSnapshot = created.snapshot();
@@ -332,7 +391,7 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, p
         setSession(created);
         setSnapshot(initialSnapshot);
         fundsSnapshotRef.current(initialSnapshot.funds, !persisted);
-        if (!persisted) {
+        if (!persisted && !firstStore) {
           setFeedback('起步街区已就绪：扩建住宅，连接道路与电网。选择工具、点选空地，再确认建设。');
           schedulePersist(created);
         }
@@ -374,6 +433,7 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, p
         const active = sessionRef.current;
         if (!active) return;
         active.tick();
+        if (firstStore) updateQuest(evaluateQuest(active, questRef.current));
         const nextSnapshot = active.snapshot();
         setSnapshot(nextSnapshot);
         fundsSnapshotRef.current(nextSnapshot.funds);
@@ -395,7 +455,7 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, p
     });
     loopRef.current = loop;
     return () => { disposed = true; loop.stop(); loopRef.current = null; };
-  }, [schedulePersist]);
+  }, [schedulePersist, firstStore, updateQuest]);
 
   useEffect(() => {
     const flush = () => {
@@ -403,6 +463,7 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, p
       if (!active) return;
       if (persistTimerRef.current) window.clearTimeout(persistTimerRef.current);
       persistTimerRef.current = null;
+      if (firstStore) { saveLevelNow(active); return; }
       try {
         const serialized = active.saveCitySnapshot();
         // IndexedDB can be cancelled at teardown; this synchronous copy protects the final action.
@@ -414,7 +475,34 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, p
     window.addEventListener('pagehide', flush);
     document.addEventListener('visibilitychange', onVisibility);
     return () => { window.removeEventListener('pagehide', flush); document.removeEventListener('visibilitychange', onVisibility); };
-  }, [repaint]);
+  }, [repaint, firstStore, saveLevelNow]);
+
+  useEffect(() => {
+    if (!firstStore) return;
+    let last = performance.now();
+    let lastClockPaint = last;
+    let lastQuestPaint = last;
+    const timer = window.setInterval(() => {
+      const now = performance.now();
+      const dt = Math.max(0, Math.min(250, now - last));
+      last = now;
+      const active = sessionRef.current;
+      if (!active || document.visibilityState === 'hidden' || pausedRef.current) return;
+      // Independent world clock: 100 ms per unit, 4320 units = 7.2 minutes per game day.
+      levelTimeRef.current += dt / 100;
+      if (now - lastClockPaint >= 500) { setLevelTime(levelTimeRef.current); lastClockPaint = now; }
+      if (isShopPowered(active) && isRoadConnected(active)) {
+        const next = advancePrepare(questRef.current, dt);
+        if (next !== questRef.current) {
+          questRef.current = next;
+          if (now - lastQuestPaint >= 500 || stageOf(next) === 'claim') { setQuest(next); lastQuestPaint = now; }
+        }
+      }
+    }, 100);
+    const resetTime = () => { last = performance.now(); };
+    document.addEventListener('visibilitychange', resetTime);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', resetTime); };
+  }, [firstStore, updateQuest]);
 
   const updateViewport = (transform: (current: Viewport) => Viewport) => {
     pointerRef.current = null;
@@ -462,6 +550,18 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, p
       const tile = tileAt(event.clientX, event.clientY);
       const active = sessionRef.current;
       if (tile && active) {
+        if (firstStore && !questRef.current.continuing) {
+          const st = stageOf(questRef.current);
+          if (st === 'power' && FIRST_STORE.powerGap.some(p => Math.abs(p.x - tile.x) <= 1 && Math.abs(p.y - tile.y) <= 1)) chooseLevelPlan('power');
+          else if (st === 'road' && tile.y >= 50 && tile.y <= 52 && tile.x >= 55 && tile.x <= 60) chooseLevelPlan(tile.y === 50 ? 'direct' : 'bypass');
+          else if (st === 'expand') {
+            const i = FIRST_STORE.lots.findIndex(p => Math.abs(p.x - tile.x) <= 1 && Math.abs(p.y - tile.y) <= 1);
+            if (i >= 0) chooseLevelPlan(i === 0 ? 'west' : 'east');
+            else setFeedback('请选择描边的住宅扩建空地。');
+          } else setFeedback(inspectCityTile(active, tile.x, tile.y));
+          pointerRef.current = null;
+          return;
+        }
         if (tool === 'roadUpgrade') {
           const key = `${tile.x}:${tile.y}`;
           const tileValue = (active.mapData[tile.x * active.height + tile.y] ?? 0) & TILE_MASK;
@@ -497,8 +597,10 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, p
   const buildAt = (selected: MicropolisTool, x: number, y: number) => {
     const active = sessionRef.current;
     if (!active) return;
+    if (firstStore && !levelAllowsTool(questRef.current, selected, x, y)) { setFeedback('请先完成当前关卡步骤。'); return; }
     const result = active.applyTool(selected, x, y);
     setFeedback(result.message);
+    if (firstStore) { updateQuest(evaluateQuest(active, questRef.current)); saveLevelNow(active); }
     const nextSnapshot = active.snapshot();
     setSnapshot(nextSnapshot);
     fundsSnapshotRef.current(nextSnapshot.funds);
@@ -529,11 +631,78 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, p
     }
   };
 
+  const chooseLevelPlan = (id: PlanId) => {
+    const active = sessionRef.current;
+    const plan = LEVEL_PLANS[id];
+    if (!active || levelSaveErrorRef.current || !levelAllowsTool(questRef.current, plan.tool, plan.points[0].x, plan.points[0].y)) return;
+    const points = plan.points.filter(p => {
+      const base = active.mapData[p.x * active.height + p.y] & 0x03ff;
+      return !(plan.tool === 'powerLine' && base >= 208 && base <= 222) && !(plan.tool === 'road' && base >= 64 && base <= 206);
+    });
+    if (!points.length) { updateQuest(evaluateQuest(active, questRef.current)); setFeedback('该处已完成施工。'); return; }
+    setLevelPlan({ ...plan, points, cost: plan.tool === 'residential' ? 100 : points.length * (plan.tool === 'road' ? 10 : 5) });
+    setFeedback(`${plan.label}已预览；确认后按原生造价施工，取消不扣款。`);
+  };
+  const confirmLevelPlan = () => {
+    const active = sessionRef.current;
+    if (!active || !levelPlan || levelSaveErrorRef.current) return;
+    const plan = levelPlan;
+    if (!plan.points.every(p => levelAllowsTool(questRef.current, plan.tool, p.x, p.y))) { setLevelPlan(null); return; }
+    const previews = plan.points.map(p => previewCityConstruction(active, plan.tool, p.x, p.y));
+    // Full footprint + total native cost check BEFORE any mutation. Do not bulldoze occupied cells.
+    if (previews.some(p => !p.valid) || active.snapshot().funds < plan.cost) {
+      setFeedback(previews.find(p => !p.valid)?.reason ?? '城市资金不足'); return;
+    }
+    try {
+      for (const p of plan.points) {
+        const result = active.applyTool(plan.tool, p.x, p.y);
+        if (!result.ok) throw new Error(result.message);
+      }
+      if (plan.tool === 'powerLine') refreshFirstStorePower(active);
+      updateQuest(evaluateQuest(active, questRef.current));
+      saveLevelNow(active);
+      setSnapshot(active.snapshot());
+      setLevelPlan(null);
+      setFeedback(plan.tool === 'powerLine' ? '电网已修复，商业区原生通电。下一步选择道路路线。' : plan.tool === 'road' ? '真实道路已连通，开始20秒系统开张准备。' : '住宅区已扩建；是否入住和发展仍由引擎决定。');
+      repaint();
+    } catch (error) {
+      // Preserve and save actual mutations if a native operation fails halfway.
+      updateQuest(evaluateQuest(active, questRef.current));
+      saveLevelNow(active); setSnapshot(active.snapshot()); repaint();
+      setFeedback(`施工停止：${error instanceof Error ? error.message : '未知错误'}，已发生的原生结果已保留。`);
+    }
+  };
+  const claimLevel = () => {
+    const active = sessionRef.current;
+    if (!active || levelSaveErrorRef.current) return;
+    const previous = questRef.current;
+    const fundsBefore = active.snapshot().funds;
+    const result = claimBounty(active, previous);
+    if (!result.claimed) return;
+    updateQuest(result.state); // Synchronous ref guards consecutive taps before React renders.
+    if (!saveLevelNow(active)) {
+      active.city.setFunds(fundsBefore);
+      updateQuest(previous);
+      setFeedback('委托款保存失败，领取已撤销；重试保存后可重新领取。');
+    } else setFeedback('系统开张委托完成，+$500 城市资金已到账并保存。不会重复领取。');
+    setSnapshot(active.snapshot());
+  };
+  const continueLevel = () => {
+    const active = sessionRef.current;
+    if (!active || stageOf(questRef.current) !== 'done') return;
+    const previous = questRef.current;
+    updateQuest({ ...previous, continuing: true });
+    if (!saveLevelNow(active)) { updateQuest(previous); return; }
+    setTool('query');
+    setFeedback('已保存并解锁自由建设。仍是这座关卡城市；原有城市保留在另一份存档。');
+  };
+
   const icons: Partial<Record<MicropolisTool, typeof Search>> = { query: Search, road: Route, residential: House, commercial: Store, industrial: Factory, park: Trees, police: Shield, fire: Flame, coal: PlugZap, powerLine: Cable, bulldoze: Pickaxe };
   const buildTools = [{ id: 'query' as MicropolisTool, label: '查看', cost: 0 }, ...MICROPOLIS_TOOLS.filter(item => item.id !== 'waterPump' && item.id !== 'waterPipe')];
   const previewPixels = TILE_SIZE * viewport.zoom;
 
-  return <section className="isc-micropolis-city" aria-label="MicropolisCore 网格城市模拟" data-renderer="winter-city">
+  return <section className={`isc-micropolis-city${firstStore ? ' is-first-store' : ''}`} aria-label="MicropolisCore 网格城市模拟" data-renderer="winter-city">
+    {firstStore && <FirstStoreObjective quest={quest} funds={snapshot?.funds ?? 500} paused={paused} onPause={togglePause} onExit={() => { const active = sessionRef.current; if (!active || saveLevelNow(active)) window.location.assign('/game'); }} />}
     <div className="isc-micropolis-city__topbar">
       <div><span className="isc-micropolis-city__eyebrow">城市经营</span><h1>冰雪城市</h1></div>
       <button type="button" disabled={!session} className="isc-micropolis-city__pause" onClick={togglePause}>{paused ? '继续模拟' : '暂停模拟'}</button>
@@ -554,7 +723,7 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, p
     </div>}
     <div className="isc-micropolis-city__viewport-controls" role="group" aria-label="地图视角">
       <button type="button" aria-label="放大地图" disabled={!session || viewport.zoom >= MAX_CITY_ZOOM} onClick={() => updateViewport(v => ({ ...v, zoom: v.zoom + .25 }))}>＋</button>
-      <button type="button" aria-label="恢复街区视角" disabled={!session} onClick={() => updateViewport(() => ({ x: session!.width / 2, y: session!.height / 2, zoom: DEFAULT_CITY_ZOOM }))}>{viewport.zoom.toFixed(2)}×</button>
+      <button type="button" aria-label="恢复街区视角" disabled={!session} onClick={() => updateViewport(() => ({ ...(firstStore ? FIRST_STORE.center : { x: session!.width / 2, y: session!.height / 2 }), zoom: DEFAULT_CITY_ZOOM }))}>{viewport.zoom.toFixed(2)}×</button>
       <button type="button" aria-label="缩小地图" disabled={!session || viewport.zoom <= MIN_CITY_ZOOM} onClick={() => updateViewport(v => ({ ...v, zoom: v.zoom - .25 }))}>−</button>
     </div>
     <div className="isc-micropolis-city__map-wrap">
@@ -563,6 +732,7 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, p
       <canvas ref={lightingCanvasRef} className="isc-micropolis-city__lighting-canvas" style={{ opacity: nightOpacity }} aria-hidden="true" />
       <canvas ref={trafficCanvasRef} data-testid="city-traffic-canvas" className="isc-micropolis-city__lighting-canvas" style={{ opacity: nightOpacity }} aria-hidden="true" />
       <div className="isc-micropolis-city__day-night" style={{ opacity: nightOpacity }} aria-hidden="true" />
+      {firstStore && session && <FirstStoreMapHints quest={quest} viewport={viewport} plan={levelPlan} shopDeveloped={(session.mapData[FIRST_STORE.shop.x * session.height + FIRST_STORE.shop.y] & 0x03ff) !== 427} />}
       {construction && <>
         <div className={`isc-micropolis-city__placement${construction.valid ? '' : ' is-invalid'}`} aria-hidden="true" data-testid="city-placement-footprint" style={{ left: `calc(50% + ${(construction.left - viewport.x) * previewPixels}px)`, top: `calc(50% + ${(construction.top - viewport.y) * previewPixels}px)`, width: construction.size * previewPixels, height: construction.size * previewPixels }} />
         <div className="isc-micropolis-city__construction" role="group" aria-label="确认建造">
@@ -571,9 +741,10 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, p
           <button type="button" className="is-cancel" onClick={() => setConstruction(null)} aria-label="取消建造"><X aria-hidden="true" /></button>
         </div>
       </>}
+      {firstStore && levelSaveError && session && <div className="first-store-save-error isc-micropolis-city__blocked" role="alert"><strong>关卡保存失败，已暂停</strong><span>{levelSaveError}</span><small>未重开、未覆盖原城市。请释放浏览器存储空间后重试。</small><button onClick={() => levelConflict ? window.location.reload() : saveLevelNow(session)}>{levelConflict ? '读取最新存档' : '重试保存'}</button></div>}
       {isBlocked && <div className="isc-micropolis-city__blocked" role="alert">
         <strong>无法启动真实城市模拟</strong><span data-testid="micropolis-wasm-error">阶段：{loadStage} · {loadError}</span>
-        <small>真实 WASM 未通过校验，已禁止任何静默回退和假建造。请检查资源加载后重试。</small>
+        <small>{firstStore ? '读取失败已阻断，原关卡和原城市存档均未重置或覆盖。' : '真实 WASM 未通过校验，已禁止任何静默回退和假建造。请检查资源加载后重试。'}</small>
         <div className="isc-micropolis-city__diagnostics" aria-label="WASM 排查信息"><span className={isOnline ? 'is-online' : 'is-offline'}><i aria-hidden="true" />网络：{networkLabel}</span><span>缓存版本：{MICROPOLIS_CACHE_VERSION}</span><span className="isc-micropolis-city__cache-name">缓存名：{MICROPOLIS_CACHE_NAME}</span></div>
         <div className="isc-micropolis-city__blocked-actions"><button type="button" onClick={() => window.location.reload()}>重新加载真实 WASM</button><button type="button" className="is-secondary" onClick={() => { void copyTextToClipboard(errorLog).then(() => setCopyStatus('copied')).catch(() => setCopyStatus('failed')); }}>{copyStatus === 'copied' ? '错误日志已复制' : copyStatus === 'failed' ? '复制失败，请手动复制' : '复制错误日志'}</button></div>
       </div>}
@@ -589,7 +760,8 @@ export default function MicropolisCityScene({ gameTime, cityFunds, iscBalance, p
       {isLoading && <div className="isc-micropolis-city__loading" role="status" aria-live="polite"><span className="isc-micropolis-city__loading-mark" aria-hidden="true"><House /></span><strong>正在铺开城市街区</strong><span>加载道路、住宅与公共设施…</span><div className="isc-micropolis-city__asset-progress" aria-label="WASM 资源加载信息"><span>来源：<b>{sourceLabel(assetLoadInfo.source)}</b></span><span>WASM：<b>{formatBytes(assetLoadInfo.wasmBytes)}</b></span><span>数据包：<b>{formatBytes(assetLoadInfo.dataBytes)}</b></span><span>合计：<b>{formatBytes((assetLoadInfo.wasmBytes ?? 0) + (assetLoadInfo.dataBytes ?? 0))}</b></span></div><i aria-hidden="true" /></div>}
       <div className="isc-micropolis-city__hint">单指拖拽 · 查看地块 · 规划后确认建设</div>
     </div>
-    <div className="isc-micropolis-city__toolbar" role="toolbar" aria-label="城市建设工具">{buildTools.map(item => { const Icon = icons[item.id] ?? Waves; return <button key={item.id} type="button" data-tool={item.id} disabled={!session} className={tool === item.id ? 'is-active' : ''} onClick={() => selectTool(item.id)} aria-pressed={tool === item.id}><Icon aria-hidden="true" /><strong>{item.label}</strong><small>{item.id === 'query' ? '不扣款' : `$${item.cost}`}</small></button>; })}</div>
+    {firstStore && session && <FirstStoreActions quest={quest} plan={levelPlan} funds={snapshot?.funds ?? 0} paused={paused} onPlan={chooseLevelPlan} onConfirm={confirmLevelPlan} onCancel={() => { setLevelPlan(null); setFeedback('已取消施工，没有扣款或改变地图。'); }} onClaim={claimLevel} onContinue={continueLevel} />}
+    <div style={firstStore && !quest.continuing ? { display: 'none' } : undefined} className="isc-micropolis-city__toolbar" role="toolbar" aria-label="城市建设工具">{buildTools.map(item => { const Icon = icons[item.id] ?? Waves; return <button key={item.id} type="button" data-tool={item.id} disabled={!session} className={tool === item.id ? 'is-active' : ''} onClick={() => selectTool(item.id)} aria-pressed={tool === item.id}><Icon aria-hidden="true" /><strong>{item.label}</strong><small>{item.id === 'query' ? '不扣款' : `$${item.cost}`}</small></button>; })}</div>
     <div className="isc-micropolis-city__feedback" role="status">{feedback}<span className="isc-micropolis-city__save-status">{saveStatus}</span></div>
   </section>;
 }

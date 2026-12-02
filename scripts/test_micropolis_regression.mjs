@@ -6,6 +6,8 @@ const steps = [
   {
     name: 'Micropolis bridge regression tests',
     args: ['exec', 'vitest', 'run',
+      'client/src/game/micropolis/firstStoreLevel.test.ts',
+      'client/src/game/micropolis/firstStoreLevel.boundaries.test.ts',
       'client/src/game/micropolis/micropolisBridge.test.ts',
       'client/src/game/micropolis/micropolisWasm.integration.test.ts',
       'client/src/game/micropolis/micropolisStarterTown.integration.test.ts',
