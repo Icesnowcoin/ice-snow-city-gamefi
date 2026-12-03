@@ -1,0 +1,132 @@
+{
+  "testedAt": "2026-12-03T01:09:35.642Z",
+  "environment": "Playwright real Chromium/WebKit engines, mobile touch emulation; NOT real phones",
+  "base": "http://127.0.0.1:3011",
+  "results": [
+    {
+      "engine": "chromium",
+      "width": 844,
+      "height": 390,
+      "captureFault": "throw",
+      "translationMutation": false,
+      "errors": [
+        "Injected native capture failure",
+        "Injected native capture failure"
+      ],
+      "initialFunds": 20000,
+      "initialFeedback": "起步街区已就绪：扩建住宅，连接道路与电网。选择工具、点选空地，再确认建设。\n已自动保存",
+      "selectedTool": "park",
+      "park": {
+        "target": {
+          "x": 52,
+          "y": 48,
+          "px": 54,
+          "py": 115
+        },
+        "before": 0,
+        "after": 0,
+        "fundsBefore": 20000,
+        "fundsAfter": 20000,
+        "mapChanged": false,
+        "feedback": "起步街区已就绪：扩建住宅，连接道路与电网。选择工具、点选空地，再确认建设。\n已自动保存"
+      },
+      "previewVisible": false,
+      "events": [
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 5,
+          "primary": true,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 5,
+          "primary": true,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 5,
+          "primary": true,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 5,
+          "primary": true,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "touch",
+          "id": 5,
+          "primary": false,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 7,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 7,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 7,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 7,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "touch",
+          "id": 7,
+          "primary": false,
+          "x": 534,
+          "y": 115
+        }
+      ],
+      "visibleFeedbackPassed": false,
+      "passed": false
+    }
+  ]
+}

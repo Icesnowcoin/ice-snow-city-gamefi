@@ -246,9 +246,9 @@ describe('MicropolisCityScene playable controls', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getBoundingClientRect').mockReturnValue(bounds);
   });
 
-  function pointer(canvas: HTMLElement, type: string, x: number, y: number, id = 1, primary = true) {
+  function pointer(canvas: HTMLElement, type: string, x: number, y: number, id = 1, primary = true, pointerType = 'touch') {
     const event = new MouseEvent(type, { bubbles: true, clientX: x, clientY: y });
-    Object.defineProperties(event, { pointerId: { value: id }, isPrimary: { value: primary } });
+    Object.defineProperties(event, { pointerId: { value: id }, isPrimary: { value: primary }, pointerType: { value: pointerType } });
     fireEvent(canvas, event);
   }
 
@@ -316,16 +316,99 @@ describe('MicropolisCityScene playable controls', () => {
     await settle();
     const canvas = screen.getByLabelText('可拖拽的城市网格地图');
     Object.defineProperty(canvas, 'setPointerCapture', { configurable: true, value: vi.fn() });
+    fireEvent.click(screen.getByRole('button', { name: '道路$10' }));
     pointer(canvas, 'pointerdown', 600, 180);
     pointer(canvas, 'pointermove', 650, 180);
     pointer(canvas, 'pointerup', 650, 180);
+    expect(Number(canvas.getAttribute('data-viewport-x'))).toBeLessThan(60);
     pointer(canvas, 'pointerdown', 600, 180);
-    fireEvent(canvas, new Event('lostpointercapture', { bubbles: true }));
+    pointer(canvas, 'lostpointercapture', 600, 180);
     pointer(canvas, 'pointerup', 600, 180);
     pointer(canvas, 'pointerdown', 600, 180);
     pointer(canvas, 'pointerdown', 630, 180, 2, false);
     pointer(canvas, 'pointerup', 600, 180);
     expect(created.applyTool).not.toHaveBeenCalled();
+  });
+
+  it.each(['throw', 'missing'])('keeps actual canvas taps working when pointer capture is %s', async (mode) => {
+    mountScene();
+    await settle();
+    const canvas = screen.getByLabelText('可拖拽的城市网格地图');
+    Object.defineProperty(canvas, 'setPointerCapture', { configurable: true, value: mode === 'throw' ? () => { throw new DOMException('No active pointer', 'NotFoundError'); } : undefined });
+    fireEvent.click(screen.getByRole('button', { name: '道路$10' }));
+    pointer(canvas, 'pointerdown', 438, 166);
+    pointer(canvas, 'pointerup', 438, 166);
+    expect(created.applyTool).toHaveBeenCalledExactlyOnceWith('road', 60, 50);
+    expect(screen.getByTestId('city-action-marker')).toBeInTheDocument();
+    expect(createFallbackSession).not.toHaveBeenCalled();
+  });
+
+  it('ignores stale cancellation of another pointer and only cancels the matching active finger', async () => {
+    mountScene();
+    await settle();
+    const canvas = screen.getByLabelText('可拖拽的城市网格地图');
+    fireEvent.click(screen.getByRole('button', { name: '道路$10' }));
+    pointer(canvas, 'pointerdown', 438, 166, 7);
+    pointer(canvas, 'pointercancel', 438, 166, 6);
+    pointer(canvas, 'lostpointercapture', 438, 166, 6);
+    pointer(canvas, 'pointerup', 438, 166, 7);
+    expect(created.applyTool).toHaveBeenCalledTimes(1);
+    pointer(canvas, 'pointerdown', 438, 166, 8);
+    pointer(canvas, 'pointercancel', 438, 166, 8);
+    pointer(canvas, 'pointerup', 438, 166, 8);
+    expect(created.applyTool).toHaveBeenCalledTimes(1);
+    pointer(canvas, 'pointerdown', 438, 166, 9);
+    pointer(canvas, 'pointerup', 438, 166, 9);
+    expect(created.applyTool).toHaveBeenCalledTimes(2);
+  });
+
+  it('accepts small touch jitter but not a moved release with no move event', async () => {
+    mountScene();
+    await settle();
+    const canvas = screen.getByLabelText('可拖拽的城市网格地图');
+    fireEvent.click(screen.getByRole('button', { name: '道路$10' }));
+    pointer(canvas, 'pointerdown', 438, 166);
+    pointer(canvas, 'pointermove', 448, 166);
+    pointer(canvas, 'pointerup', 448, 166);
+    expect(created.applyTool).toHaveBeenCalledTimes(1);
+    expect(canvas).toHaveAttribute('data-viewport-x', '60');
+    pointer(canvas, 'pointerdown', 438, 166);
+    pointer(canvas, 'pointerup', 500, 166);
+    expect(created.applyTool).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the selected operation, grid and actual native expense rather than leaving loading text', async () => {
+    let funds = 100000;
+    const original = created.snapshot();
+    created.snapshot.mockImplementation(() => ({ ...original, funds }));
+    created.applyTool.mockImplementation(() => { funds -= 10; return { ok: true, message: '公园已放置' }; });
+    const { container } = mountScene();
+    await settle();
+    expect(container.querySelector('[data-engine-state="ready"]')).toHaveAttribute('translate', 'no');
+    expect(screen.queryByText('正在加载真实城市模拟核心…')).not.toBeInTheDocument();
+    expect(container.querySelector('.isc-micropolis-city__build-grid')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '公园$10' }));
+    expect(container.querySelector('.isc-micropolis-city__feedback-message')).toHaveTextContent('公园已选中');
+    expect(container.querySelector('.isc-micropolis-city__tool-hint')).toHaveTextContent('点空地建设');
+    expect(container.querySelector('.isc-micropolis-city__build-grid')).toBeInTheDocument();
+    const canvas = screen.getByLabelText('可拖拽的城市网格地图');
+    pointer(canvas, 'pointerdown', 438, 166);
+    pointer(canvas, 'pointerup', 438, 166);
+    expect(container.querySelector('.isc-micropolis-city__tool-hint')).toHaveTextContent('公园已放置 · 已扣 $10 · 地块 60, 50');
+    expect(screen.getByTestId('city-action-marker')).toBeInTheDocument();
+  });
+
+  it('updates visible operation feedback even when a translator has replaced its text node', async () => {
+    const { container } = mountScene();
+    await settle();
+    const message = container.querySelector('.isc-micropolis-city__feedback-message')!;
+    const translated = document.createElement('font');
+    translated.textContent = '正在加载真实城市模拟核心…';
+    message.replaceChildren(translated);
+    fireEvent.click(screen.getByRole('button', { name: '公园$10' }));
+    expect(message).toHaveTextContent('公园已选中');
+    expect(message).not.toHaveTextContent('正在加载');
+    expect(message.querySelector('font')).toBeNull();
   });
 
   it('states the water limitation rather than claiming auxiliary pipes control native production', async () => {

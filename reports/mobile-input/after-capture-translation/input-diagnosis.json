@@ -1,0 +1,709 @@
+{
+  "testedAt": "2026-12-03T01:17:39.600Z",
+  "environment": "Playwright real Chromium/WebKit engines, mobile touch emulation; NOT real phones",
+  "base": "http://127.0.0.1:3011",
+  "results": [
+    {
+      "engine": "chromium",
+      "width": 844,
+      "height": 390,
+      "captureFault": "throw",
+      "translationMutation": true,
+      "errors": [],
+      "initialFunds": 20000,
+      "initialFeedback": "起步街区已就绪：扩建住宅，连接道路与电网。选择工具、点选空地，再确认建设。\n已自动保存",
+      "selectedTool": "park",
+      "park": {
+        "target": {
+          "x": 52,
+          "y": 48,
+          "px": 54,
+          "py": 115
+        },
+        "before": 0,
+        "after": 42,
+        "fundsBefore": 20000,
+        "fundsAfter": 19990,
+        "mapChanged": true,
+        "feedback": "公园已放置 · 已扣 $10 · 地块 52, 48\n已自动保存"
+      },
+      "feedbackProtection": "no",
+      "gridClickThrough": true,
+      "actualActionMarker": true,
+      "visibleActionHint": "公园已放置 · 已扣 $10 · 地块 52, 48",
+      "extraTools": [
+        {
+          "tool": "road",
+          "point": {
+            "x": 52,
+            "y": 49,
+            "px": 54,
+            "py": 147
+          },
+          "cost": 10,
+          "nativeTile": 67,
+          "passed": true
+        },
+        {
+          "tool": "powerLine",
+          "point": {
+            "x": 52,
+            "y": 51,
+            "px": 54,
+            "py": 211
+          },
+          "cost": 5,
+          "nativeTile": 210,
+          "passed": true
+        }
+      ],
+      "bulldozePassed": true,
+      "previewVisible": true,
+      "cancelNoCost": true,
+      "residential": {
+        "lot": {
+          "x": 67,
+          "y": 48,
+          "px": 534,
+          "py": 115
+        },
+        "after": 244,
+        "cost": 100,
+        "mapChanged": true
+      },
+      "events": [
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 5,
+          "primary": true,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 5,
+          "primary": true,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 5,
+          "primary": true,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 5,
+          "primary": true,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "touch",
+          "id": 5,
+          "primary": false,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 7,
+          "primary": true,
+          "x": 54,
+          "y": 147
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 7,
+          "primary": true,
+          "x": 54,
+          "y": 147
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 7,
+          "primary": true,
+          "x": 54,
+          "y": 147
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 7,
+          "primary": true,
+          "x": 54,
+          "y": 147
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "touch",
+          "id": 7,
+          "primary": false,
+          "x": 54,
+          "y": 147
+        },
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 9,
+          "primary": true,
+          "x": 54,
+          "y": 211
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 9,
+          "primary": true,
+          "x": 54,
+          "y": 211
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 9,
+          "primary": true,
+          "x": 54,
+          "y": 211
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 9,
+          "primary": true,
+          "x": 54,
+          "y": 211
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "touch",
+          "id": 9,
+          "primary": false,
+          "x": 54,
+          "y": 211
+        },
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 11,
+          "primary": true,
+          "x": 54,
+          "y": 147
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 11,
+          "primary": true,
+          "x": 54,
+          "y": 147
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 11,
+          "primary": true,
+          "x": 54,
+          "y": 147
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 11,
+          "primary": true,
+          "x": 54,
+          "y": 147
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "touch",
+          "id": 11,
+          "primary": false,
+          "x": 54,
+          "y": 147
+        },
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 13,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 13,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 13,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 13,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "touch",
+          "id": 13,
+          "primary": false,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 15,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 15,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 15,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 15,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "touch",
+          "id": 15,
+          "primary": false,
+          "x": 534,
+          "y": 115
+        }
+      ],
+      "visibleFeedbackPassed": true,
+      "passed": true,
+      "refreshRestored": true,
+      "restoredFunds": 19874
+    },
+    {
+      "engine": "webkit",
+      "width": 844,
+      "height": 390,
+      "captureFault": "throw",
+      "translationMutation": true,
+      "errors": [],
+      "initialFunds": 20000,
+      "initialFeedback": "起步街区已就绪：扩建住宅，连接道路与电网。选择工具、点选空地，再确认建设。\n已自动保存",
+      "selectedTool": "park",
+      "park": {
+        "target": {
+          "x": 52,
+          "y": 48,
+          "px": 54,
+          "py": 115
+        },
+        "before": 0,
+        "after": 42,
+        "fundsBefore": 20000,
+        "fundsAfter": 19990,
+        "mapChanged": true,
+        "feedback": "公园已放置 · 已扣 $10 · 地块 52, 48\n已自动保存"
+      },
+      "feedbackProtection": "no",
+      "gridClickThrough": true,
+      "actualActionMarker": true,
+      "visibleActionHint": "公园已放置 · 已扣 $10 · 地块 52, 48",
+      "extraTools": [
+        {
+          "tool": "road",
+          "point": {
+            "x": 52,
+            "y": 49,
+            "px": 54,
+            "py": 147
+          },
+          "cost": 10,
+          "nativeTile": 67,
+          "passed": true
+        },
+        {
+          "tool": "powerLine",
+          "point": {
+            "x": 52,
+            "y": 51,
+            "px": 54,
+            "py": 211
+          },
+          "cost": 5,
+          "nativeTile": 210,
+          "passed": true
+        }
+      ],
+      "bulldozePassed": true,
+      "previewVisible": true,
+      "cancelNoCost": true,
+      "residential": {
+        "lot": {
+          "x": 67,
+          "y": 48,
+          "px": 534,
+          "py": 115
+        },
+        "after": 244,
+        "cost": 100,
+        "mapChanged": true
+      },
+      "events": [
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "mouse",
+          "id": 1,
+          "primary": true,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 54,
+          "y": 147
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 54,
+          "y": 147
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "mouse",
+          "id": 1,
+          "primary": true,
+          "x": 54,
+          "y": 147
+        },
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 54,
+          "y": 211
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 54,
+          "y": 211
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "mouse",
+          "id": 1,
+          "primary": true,
+          "x": 54,
+          "y": 211
+        },
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 54,
+          "y": 147
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 54,
+          "y": 147
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "mouse",
+          "id": 1,
+          "primary": true,
+          "x": 54,
+          "y": 147
+        },
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "mouse",
+          "id": 1,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "mouse",
+          "id": 1,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        }
+      ],
+      "visibleFeedbackPassed": true,
+      "passed": true,
+      "refreshRestored": true,
+      "restoredFunds": 19874
+    }
+  ]
+}

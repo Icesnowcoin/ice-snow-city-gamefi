@@ -259,13 +259,14 @@ export default function MicropolisCityScene({ firstStore = false, gameTime, city
   const lightingVisibleRef = useRef(false);
   const pausedRef = useRef(false);
   const persistTimerRef = useRef<number | null>(null);
-  const pointerRef = useRef<{ id: number; start: Point; last: Point; moved: boolean } | null>(null);
+  const pointerRef = useRef<{ id: number; start: Point; last: Point; moved: boolean; tapSlop: number } | null>(null);
   const fundsSnapshotRef = useRef(onFundsSnapshot);
   fundsSnapshotRef.current = onFundsSnapshot;
   const [session, setSession] = useState<MicropolisSession | null>(null);
   const [snapshot, setSnapshot] = useState<MicropolisSnapshot | null>(null);
   const [tool, setTool] = useState<MicropolisTool | 'roadUpgrade'>('query');
   const [construction, setConstruction] = useState<ConstructionPreview | null>(null);
+  const [lastAction, setLastAction] = useState<{ x: number; y: number; ok: boolean; message: string } | null>(null);
   const [showEconomy, setShowEconomy] = useState(false);
   const [upgradedRoads, setUpgradedRoads] = useState<Set<string>>(() => new Set());
   const [viewport, setViewport] = useState<Viewport>({ x: 60, y: 50, zoom: DEFAULT_CITY_ZOOM });
@@ -554,24 +555,31 @@ export default function MicropolisCityScene({ firstStore = false, gameTime, city
   };
 
   const onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!event.isPrimary || !sessionRef.current) { if (!event.isPrimary) pointerRef.current = null; return; }
-    event.currentTarget.setPointerCapture(event.pointerId);
-    pointerRef.current = { id: event.pointerId, start: { x: event.clientX, y: event.clientY }, last: { x: event.clientX, y: event.clientY }, moved: false };
+    if (event.isPrimary === false || !sessionRef.current) { if (event.isPrimary === false) pointerRef.current = null; return; }
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    // Capture is an enhancement, never a prerequisite for taps on the canvas.
+    pointerRef.current = { id: event.pointerId, start: { x: event.clientX, y: event.clientY }, last: { x: event.clientX, y: event.clientY }, moved: false, tapSlop: event.pointerType === 'touch' ? 12 : 8 };
+    try { event.currentTarget.setPointerCapture?.(event.pointerId); } catch { /* WebKit may reject capture after a native browser gesture. */ }
   };
   const onPointerMove = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const gesture = pointerRef.current;
     if (!gesture || gesture.id !== event.pointerId) return;
     const dx = event.clientX - gesture.last.x;
     const dy = event.clientY - gesture.last.y;
-    if (Math.hypot(event.clientX - gesture.start.x, event.clientY - gesture.start.y) > 8) gesture.moved = true;
+    if (Math.hypot(event.clientX - gesture.start.x, event.clientY - gesture.start.y) > gesture.tapSlop) gesture.moved = true;
     const active = sessionRef.current;
     const rect = canvasRef.current?.getBoundingClientRect();
     if (gesture.moved && active && rect) { setViewport((current) => clampCityViewport({ ...current, x: current.x - dx / (TILE_SIZE * current.zoom), y: current.y - dy / (TILE_SIZE * current.zoom) }, active, rect)); gesture.last = { x: event.clientX, y: event.clientY }; }
   };
+  const cancelPointer = (event: React.PointerEvent<HTMLCanvasElement>) => {
+    if (pointerRef.current?.id === event.pointerId) pointerRef.current = null;
+  };
   const onPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const gesture = pointerRef.current;
     if (!gesture || gesture.id !== event.pointerId) return;
-    if (!gesture.moved) {
+    pointerRef.current = null;
+    try { if (event.currentTarget.hasPointerCapture?.(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId); } catch { /* Already released by the browser. */ }
+    if (!gesture.moved && Math.hypot(event.clientX - gesture.start.x, event.clientY - gesture.start.y) <= gesture.tapSlop) {
       const tile = tileAt(event.clientX, event.clientY);
       const active = sessionRef.current;
       if (tile && active) {
@@ -623,10 +631,14 @@ export default function MicropolisCityScene({ firstStore = false, gameTime, city
     const active = sessionRef.current;
     if (!active) return;
     if (firstStore && !levelAllowsTool(questRef.current, selected, x, y)) { setFeedback('请先完成当前关卡步骤。'); return; }
+    const beforeFunds = active.snapshot().funds;
     const result = active.applyTool(selected, x, y);
-    setFeedback(result.message);
     if (firstStore) { updateQuest(evaluateQuest(active, questRef.current)); saveLevelNow(active); }
     const nextSnapshot = active.snapshot();
+    const spent = Math.max(0, beforeFunds - nextSnapshot.funds);
+    const message = `${result.message}${spent ? ` · 已扣 $${formatNumber(spent)}` : ''} · 地块 ${x}, ${y}`;
+    setFeedback(message);
+    setLastAction({ x, y, ok: result.ok, message });
     setSnapshot(nextSnapshot);
     fundsSnapshotRef.current(nextSnapshot.funds);
     schedulePersist(active);
@@ -641,7 +653,13 @@ export default function MicropolisCityScene({ firstStore = false, gameTime, city
     setConstruction(null);
     buildAt(current.tool, current.x, current.y);
   };
-  const selectTool = (selected: MicropolisTool) => { setConstruction(null); setTool(selected); };
+  const selectTool = (selected: MicropolisTool) => {
+    setConstruction(null);
+    setLastAction(null);
+    setTool(selected);
+    const item = MICROPOLIS_TOOLS.find(item => item.id === selected);
+    setFeedback(selected === 'query' ? '查看：点按地块查看真实设施；单指拖动移动地图。' : `${item?.label ?? '建设工具'}已选中：${needsConstructionConfirmation(selected) ? '点按空地预览占地，再点“确认建造”' : selected === 'bulldoze' ? '点按要拆除的地块' : '点按空地直接建设'}。拖动只移动地图。`);
+  };
 
   const injectCityFunds = () => {
     const funds = onInjectIsc(injectAmount);
@@ -725,8 +743,11 @@ export default function MicropolisCityScene({ firstStore = false, gameTime, city
   const icons: Partial<Record<MicropolisTool, typeof Search>> = { query: Search, road: Route, residential: House, commercial: Store, industrial: Factory, park: Trees, police: Shield, fire: Flame, coal: PlugZap, powerLine: Cable, bulldoze: Pickaxe };
   const buildTools = [{ id: 'query' as MicropolisTool, label: '查看', cost: 0 }, ...MICROPOLIS_TOOLS.filter(item => item.id !== 'waterPump' && item.id !== 'waterPipe')];
   const previewPixels = TILE_SIZE * viewport.zoom;
+  const freeBuild = Boolean(session) && (!firstStore || quest.continuing);
+  const selectedLabel = tool === 'roadUpgrade' ? '道路升级' : buildTools.find(item => item.id === tool)?.label ?? '查看';
+  const toolHint = tool === 'query' ? '点地块查看 · 拖动地图 · 先选下方建设工具' : `${selectedLabel}：${needsConstructionConfirmation(tool as MicropolisTool) ? '点空地 → 预览占地 → 确认建造' : tool === 'bulldoze' ? '点地块拆除' : '点空地建设'} · 拖动不会施工`;
 
-  return <section className={`isc-micropolis-city${firstStore ? ' is-first-store' : ''}${isBlocked ? ' is-blocked' : ''}`} aria-label="MicropolisCore 网格城市模拟" data-renderer="winter-city">
+  return <section className={`isc-micropolis-city notranslate${firstStore ? ' is-first-store' : ''}${isBlocked ? ' is-blocked' : ''}`} translate="no" aria-label="MicropolisCore 网格城市模拟" data-renderer="winter-city" data-engine-state={session ? 'ready' : isBlocked ? 'blocked' : 'loading'}>
     {firstStore && <FirstStoreObjective quest={quest} funds={snapshot?.funds ?? 500} paused={paused} onPause={togglePause} onExit={() => { const active = sessionRef.current; if (!active || saveLevelNow(active)) window.location.assign('/game'); }} />}
     <div className="isc-micropolis-city__topbar">
       <div><span className="isc-micropolis-city__eyebrow">城市经营</span><h1>冰雪城市</h1></div>
@@ -752,11 +773,13 @@ export default function MicropolisCityScene({ firstStore = false, gameTime, city
       <button type="button" aria-label="缩小地图" disabled={!session || viewport.zoom <= MIN_CITY_ZOOM} onClick={() => updateViewport(v => ({ ...v, zoom: v.zoom - .25 }))}>−</button>
     </div>
     <div className="isc-micropolis-city__map-wrap">
-      <canvas ref={canvasRef} className="isc-micropolis-city__canvas" data-viewport-x={viewport.x} data-viewport-y={viewport.y} data-viewport-zoom={viewport.zoom} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => { pointerRef.current = null; }} onLostPointerCapture={() => { pointerRef.current = null; }} aria-label="可拖拽的城市网格地图" />
+      <canvas ref={canvasRef} className="isc-micropolis-city__canvas" data-viewport-x={viewport.x} data-viewport-y={viewport.y} data-viewport-zoom={viewport.zoom} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={cancelPointer} onLostPointerCapture={cancelPointer} aria-label="可拖拽的城市网格地图" />
       <canvas ref={utilityCanvasRef} className="isc-micropolis-city__utility-canvas" aria-hidden="true" />
       <canvas ref={lightingCanvasRef} className="isc-micropolis-city__lighting-canvas" style={{ opacity: nightOpacity }} aria-hidden="true" />
       <canvas ref={trafficCanvasRef} data-testid="city-traffic-canvas" className="isc-micropolis-city__lighting-canvas" style={{ opacity: nightOpacity }} aria-hidden="true" />
       <div className="isc-micropolis-city__day-night" style={{ opacity: nightOpacity }} aria-hidden="true" />
+      {freeBuild && tool !== 'query' && <div className="isc-micropolis-city__build-grid" aria-hidden="true" style={{ backgroundSize: `${previewPixels}px ${previewPixels}px`, backgroundPosition: `calc(50% - ${viewport.x * previewPixels}px) calc(50% - ${viewport.y * previewPixels}px)` }} />}
+      {freeBuild && lastAction && <div className={`isc-micropolis-city__action-marker${lastAction.ok ? '' : ' is-invalid'}`} data-testid="city-action-marker" aria-hidden="true" style={{ left: `calc(50% + ${(lastAction.x - viewport.x) * previewPixels}px)`, top: `calc(50% + ${(lastAction.y - viewport.y) * previewPixels}px)`, width: previewPixels, height: previewPixels }} />}
       {firstStore && session && <FirstStoreMapHints quest={quest} viewport={viewport} plan={levelPlan} shopDeveloped={(session.mapData[FIRST_STORE.shop.x * session.height + FIRST_STORE.shop.y] & 0x03ff) !== 427} />}
       {construction && <>
         <div className={`isc-micropolis-city__placement${construction.valid ? '' : ' is-invalid'}`} aria-hidden="true" data-testid="city-placement-footprint" style={{ left: `calc(50% + ${(construction.left - viewport.x) * previewPixels}px)`, top: `calc(50% + ${(construction.top - viewport.y) * previewPixels}px)`, width: construction.size * previewPixels, height: construction.size * previewPixels }} />
@@ -786,7 +809,8 @@ export default function MicropolisCityScene({ firstStore = false, gameTime, city
       <div className="isc-micropolis-city__hint">单指拖拽 · 查看地块 · 规划后确认建设</div>
     </div>
     {firstStore && session && <FirstStoreActions quest={quest} plan={levelPlan} funds={snapshot?.funds ?? 0} paused={paused} onPlan={chooseLevelPlan} onConfirm={confirmLevelPlan} onCancel={() => { setLevelPlan(null); setFeedback('已取消施工，没有扣款或改变地图。'); }} onClaim={claimLevel} onContinue={continueLevel} />}
+    {freeBuild && !construction && <div className="isc-micropolis-city__tool-hint" role="status"><span>{lastAction?.message ?? toolHint}</span></div>}
     <div style={firstStore && !quest.continuing ? { display: 'none' } : undefined} className="isc-micropolis-city__toolbar" role="toolbar" aria-label="城市建设工具">{buildTools.map(item => { const Icon = icons[item.id] ?? Waves; return <button key={item.id} type="button" data-tool={item.id} disabled={!session} className={tool === item.id ? 'is-active' : ''} onClick={() => selectTool(item.id)} aria-pressed={tool === item.id}><Icon aria-hidden="true" /><strong>{item.label}</strong><small>{item.id === 'query' ? '不扣款' : `$${item.cost}`}</small></button>; })}</div>
-    <div className="isc-micropolis-city__feedback" role="status">{feedback}<span className="isc-micropolis-city__save-status">{saveStatus}</span></div>
+    <div className="isc-micropolis-city__feedback" role="status"><span className="isc-micropolis-city__feedback-message">{feedback}</span><span className="isc-micropolis-city__save-status">{saveStatus}</span></div>
   </section>;
 }

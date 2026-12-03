@@ -38,6 +38,22 @@ afterEach(() => {
 });
 
 describe('Micropolis map-first mobile layout', () => {
+  it('labels the Chinese app correctly and protects live game nodes from automatic translation', () => {
+    const html = readSource('index.html');
+    expect(html).toContain('<html lang="zh-CN" translate="no" class="notranslate">');
+    expect(html).toContain('<meta name="google" content="notranslate" />');
+    expect(sceneSource).toContain('translate="no"');
+    expect(sceneSource).toContain('className="isc-micropolis-city__feedback-message">{feedback}</span>');
+  });
+
+  it('keeps the visible selected-tool instruction, grid and result marker transparent to input', () => {
+    for (const selector of ['.isc-micropolis-city__tool-hint', '.isc-micropolis-city__build-grid', '.isc-micropolis-city__action-marker']) {
+      expect(city(selector)['pointer-events']).toBe('none');
+    }
+    expect(city('.isc-micropolis-city__tool-hint')['font-size']).toBe('.7rem');
+    expect(city('.isc-micropolis-city__build-grid').inset).toBe('0');
+  });
+
   it('uses the actual Safari dynamic viewport and a full map behind floating chrome', () => {
     expect(shell('.game-immersive-shell')).toMatchObject({ height: '100dvh', overflow: 'hidden' });
     expect(shell('.game-hub-mobile')).toMatchObject({ height: '100dvh', 'min-height': '0' });

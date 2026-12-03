@@ -1,0 +1,404 @@
+{
+  "testedAt": "2026-12-03T01:05:46.680Z",
+  "environment": "Playwright real Chromium/WebKit engines, mobile touch emulation; NOT real phones",
+  "base": "http://127.0.0.1:3011",
+  "results": [
+    {
+      "engine": "chromium",
+      "width": 844,
+      "height": 390,
+      "errors": [],
+      "initialFunds": 20000,
+      "initialFeedback": "起步街区已就绪：扩建住宅，连接道路与电网。选择工具、点选空地，再确认建设。\n已自动保存",
+      "selectedTool": "park",
+      "park": {
+        "target": {
+          "x": 52,
+          "y": 48,
+          "px": 54,
+          "py": 115
+        },
+        "before": 0,
+        "after": 42,
+        "fundsBefore": 20000,
+        "fundsAfter": 19990,
+        "mapChanged": true,
+        "feedback": "公园已放置\n已自动保存"
+      },
+      "previewVisible": true,
+      "residential": {
+        "lot": {
+          "x": 67,
+          "y": 48,
+          "px": 534,
+          "py": 115
+        },
+        "after": 244,
+        "cost": 100,
+        "mapChanged": true
+      },
+      "events": [
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 5,
+          "primary": true,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 5,
+          "primary": true,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 5,
+          "primary": true,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 5,
+          "primary": true,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "touch",
+          "id": 5,
+          "primary": false,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 7,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 7,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 7,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 7,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "touch",
+          "id": 7,
+          "primary": false,
+          "x": 534,
+          "y": 115
+        }
+      ],
+      "passed": true
+    },
+    {
+      "engine": "chromium",
+      "width": 667,
+      "height": 375,
+      "errors": [],
+      "initialFunds": 20000,
+      "initialFeedback": "起步街区已就绪：扩建住宅，连接道路与电网。选择工具、点选空地，再确认建设。\n已自动保存",
+      "selectedTool": "park",
+      "park": {
+        "target": {
+          "x": 54,
+          "y": 51,
+          "px": 29.5,
+          "py": 203.5
+        },
+        "before": 0,
+        "after": 42,
+        "fundsBefore": 20000,
+        "fundsAfter": 19990,
+        "mapChanged": true,
+        "feedback": "公园已放置\n已自动保存"
+      },
+      "previewVisible": true,
+      "residential": {
+        "lot": {
+          "x": 67,
+          "y": 48,
+          "px": 445.5,
+          "py": 107.5
+        },
+        "after": 244,
+        "cost": 100,
+        "mapChanged": true
+      },
+      "events": [
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 5,
+          "primary": true,
+          "x": 29.5,
+          "y": 203.5
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 5,
+          "primary": true,
+          "x": 29.5,
+          "y": 203.5
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 5,
+          "primary": true,
+          "x": 29.5,
+          "y": 203.5
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 5,
+          "primary": true,
+          "x": 29.5,
+          "y": 203.5
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "touch",
+          "id": 5,
+          "primary": false,
+          "x": 30,
+          "y": 204
+        },
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 7,
+          "primary": true,
+          "x": 445.5,
+          "y": 107.5
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 7,
+          "primary": true,
+          "x": 445.5,
+          "y": 107.5
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 7,
+          "primary": true,
+          "x": 445.5,
+          "y": 107.5
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 7,
+          "primary": true,
+          "x": 445.5,
+          "y": 107.5
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "touch",
+          "id": 7,
+          "primary": false,
+          "x": 446,
+          "y": 108
+        }
+      ],
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 844,
+      "height": 390,
+      "errors": [],
+      "initialFunds": 20000,
+      "initialFeedback": "起步街区已就绪：扩建住宅，连接道路与电网。选择工具、点选空地，再确认建设。\n已自动保存",
+      "selectedTool": "park",
+      "park": {
+        "target": {
+          "x": 52,
+          "y": 48,
+          "px": 54,
+          "py": 115
+        },
+        "before": 0,
+        "after": 42,
+        "fundsBefore": 20000,
+        "fundsAfter": 19990,
+        "mapChanged": true,
+        "feedback": "公园已放置\n已自动保存"
+      },
+      "previewVisible": true,
+      "residential": {
+        "lot": {
+          "x": 67,
+          "y": 48,
+          "px": 534,
+          "py": 115
+        },
+        "after": 244,
+        "cost": 100,
+        "mapChanged": true
+      },
+      "events": [
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "mouse",
+          "id": 1,
+          "primary": true,
+          "x": 54,
+          "y": 115
+        },
+        {
+          "type": "pointerdown",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "touchstart"
+        },
+        {
+          "type": "gotpointercapture",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "pointerup",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        },
+        {
+          "type": "lostpointercapture",
+          "pointer": "touch",
+          "id": 2,
+          "primary": true,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "touchend"
+        },
+        {
+          "type": "click",
+          "pointer": "mouse",
+          "id": 1,
+          "primary": true,
+          "x": 534,
+          "y": 115
+        }
+      ],
+      "passed": true
+    },
+    {
+      "engine": "webkit",
+      "width": 667,
+      "height": 375,
+      "errors": [],
+      "failure": "locator.tap: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: '进入游戏', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" aria-label=\"进入游戏\" class=\"isc-opening-enter\" data-loc=\"client/src/components/SplashScreen.tsx:35\">进入游戏</button>\u001b[22m\n\u001b[2m  - attempting tap action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\n    at ready (/home/ubuntu/ice_snow_city_agent/scripts/diagnose_city_mobile_input.mjs:20:40)\n    at async file:///home/ubuntu/ice_snow_city_agent/scripts/diagnose_city_mobile_input.mjs:49:7"
+    }
+  ]
+}
